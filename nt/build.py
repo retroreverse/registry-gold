@@ -1,4 +1,4 @@
-"""Build ANXREG.DLL (Registry Gold 1.03a for Worldgroup 3 NT) from src/.
+"""Build ANXREG.DLL (Registry Gold 1.03a for Worldgroup 3 NT) from ../src/.
 
     python3 -I build.py            clean rebuild and comparison with the released DLL
     python3 -I build.py quick      the same, but keep the Wine prefix
@@ -23,19 +23,19 @@ import time
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent
-SRC = ROOT / 'src'
+SRC = ROOT.parent / 'src'
 OBJ = ROOT / 'obj'
 OUT = ROOT / 'out'
 PREFIX = ROOT / '.wine'
 
-WS = Path(os.environ.get('RETRO_WORKSPACE', '.'))
+WS = Path(os.environ.get('RETRO_WORKSPACE') or ROOT.parents[3])
 REF_DIR = Path(os.environ.get('REF_DIR', str(ROOT / 'ref')))
 BC = Path(os.environ.get('BC5', str(WS / 'research/nt-gsbl/toolchain/BC5')))
 SDK = Path(os.environ.get('WG3_NT_SDK', str(WS / 'research/elwynor-rebuilds/ezeglobs/build/nt-sdk')))
 INC = Path(os.environ.get('WG3_NT_INC', str(WS / 'reconstructions/unified-mbbs-repos/global-chatter/nt/vendor/inc')))
 FAKETIME = Path(os.environ.get('FAKETIME_LIB', str(WS / 'research/elwynor-rebuilds/ezedmpst/classic/EZEDMPST/libfaketime.so.1')))
 
-REF_DLL = REF_DIR / 'ANXREG.DLL'
+REF_DLL = Path(os.environ.get('REF_DLL', str(REF_DIR / 'ANXREG.DLL')))
 REF_MSG = REF_DIR / 'ANXREG.MSG'
 REF_SHA = 'ce06f70553a596839c2c90f67f4ec3ca0ad15b7ce59dc88818a09709c5af5685'
 

@@ -2,8 +2,8 @@
  *                                                                         *
  *   ANXREG.C                                                              *
  *                                                                         *
- *   Registry Gold 1.03a for Worldgroup 3 NT, by annex.com, Inc.           *
- *   (Randall R. Spangler and Eric Grahn), 13 May 1998.                    *
+ *   Registry Gold 1.03 (Worldgroup 3 DOS) / 1.03a (Worldgroup 3 NT),      *
+ *   by annex.com, Inc. (Randall R. Spangler and Eric Grahn).              *
  *                                                                         *
  *   A directory of the users: the sysop defines up to 32 fields, users    *
  *   fill them in, a prompt at a time or with the FEdit II full-screen     *
@@ -107,7 +107,11 @@ struct search **searches;          /* by channel: search of a client       */
 GBOOL use_record;                  /* text variables show vdatmp           */
 char **tips;                       /* help line of each field              */
 
+#ifdef GCWINNT
 char dllversion[]="[[[DLLVERSION=1.03a]]]"; /* Embedded DLL version marker. */
+#else
+char dllversion[]="[[[DLLVERSION=1.03]]]"; /* Embedded DLL version marker. */
+#endif
 unsigned long anxproductid=ACTPRODID;   /* what the activation is for      */
 char anxproduct[]=ACTPRODUCT; /* Product name supplied to the loader. */
 
@@ -1369,7 +1373,11 @@ short again)
 {
      int i;
 
+#ifdef GCWINNT
      if (!anxLoaderInit() && again) {
+#else
+     if (!anxloaderinit() && again) {
+#endif
           return(0);
      }
      if (!(*anxdclvda)(sizeof(struct regvda))) {
@@ -1634,7 +1642,11 @@ char *
 field_text(
 int field)
 {
+#ifdef GCWINNT
      static char text[4][80];
+#else
+     static char text[4][80]={""};
+#endif
      static int next=0;
      struct record *entry;
      char *cp;
@@ -2019,8 +2031,13 @@ GBOOL
 ask_search(void)
 {
      int question[4]={SRCHSEX,SRCHDAYS,SRCHWORD,SRCHFULL};
+#ifdef GCWINNT
      int i;
      char *cp;
+#else
+     char *cp;
+     int i;
+#endif
 
      if (usrptr->substt < FINDSEX || usrptr->substt >= FINDING) {
           usrptr->substt=FINDSEX;
@@ -2224,6 +2241,7 @@ char *userid)
      return(1);
 }
 
+#ifdef GCWINNT
 /* Diagnostic command: print serial, activation state, and evaluate a textvar. */
 void
 debug_command(void)
@@ -2242,6 +2260,7 @@ debug_command(void)
      prf("%s\r",anxevaltvar(margv[1]));
      outprf(usrnum);
 }
+#endif
 
 /***************************************************************************
  *   Global command                                                        *
@@ -2278,7 +2297,9 @@ registry_command(void)
 {
      int done;
 
+#ifdef GCWINNT
      debug_command();
+#endif
      if (!activated && !(usrptr->flags&MASTER)) {
           return(0);
      }

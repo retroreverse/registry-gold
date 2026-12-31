@@ -7,6 +7,9 @@
  *                                                                         *
  ***************************************************************************/
 
+#ifdef GCWINNT
+#include <windows.h>
+#endif
 #include "gcomm.h"
 #include "majorbbs.h"
 #include "anxloalk.h"
@@ -15,15 +18,15 @@
 #define ANYTIME   500              /* default place in the global commands */
 
 int no_undo();
-int plain_dclvda(int size);
+short plain_dclvda(int size);
 int plain_registerglobal(globcmd rouptr);
-int plain_registerglobalfix(globcmd rouptr,int place);
+int plain_registerglobalfix(globcmd rouptr,short place);
 int plain_registertextvar(char *name,textvar varrou);
 int plain_registermodule(struct module *mod);
-int plain_dclmrq(int size);
-int plain_registeragent(struct agent *agdptr);
-int plain_hookannounce(voidrou annorou);
-int plain_hookvoid(int handle,voidrou rouptr);
+short plain_dclmrq(int size);
+short plain_registeragent(struct agent *agdptr);
+short plain_hookannounce(voidrou annorou);
+short plain_hookvoid(int handle,voidrou rouptr);
 
 int (*anxunregistertextvar)(textvar varrou)=no_undo;
 int (*anxunregisterglobal)(globcmd rouptr)=no_undo;
@@ -33,22 +36,56 @@ int (*anxunhookvoid)(int handle,voidrou rouptr)=no_undo;
 int (*anxunhookannounce)(voidrou annorou)=no_undo;
 int (*anxregistertextvar)(char *name,textvar varrou)=plain_registertextvar;
 int (*anxregisterglobal)(globcmd rouptr)=plain_registerglobal;
-int (*anxregisterglobalfix)(globcmd rouptr,int place)=plain_registerglobalfix;
+int (*anxregisterglobalfix)(globcmd rouptr,short place)=plain_registerglobalfix;
 int (*anxregistermodule)(struct module *mod)=plain_registermodule;
-int (*anxdclvda)(int size)=plain_dclvda;
-int (*anxdclmrq)(int size)=plain_dclmrq;
-int (*anxregisteragent)(struct agent *agdptr)=plain_registeragent;
-int (*anxhookvoid)(int handle,voidrou rouptr)=plain_hookvoid;
-int (*anxhookannounce)(voidrou annorou)=plain_hookannounce;
+short (*anxdclvda)(int size)=plain_dclvda;
+short (*anxdclmrq)(int size)=plain_dclmrq;
+short (*anxregisteragent)(struct agent *agdptr)=plain_registeragent;
+short (*anxhookvoid)(int handle,voidrou rouptr)=plain_hookvoid;
+short (*anxhookannounce)(voidrou annorou)=plain_hookannounce;
 char anxcompatible[]="ANNEX RELOADER-COMPATIBLE DLL";
-int anxreloader=0;                 /* is the reloader there?               */
+short anxreloader=0;               /* is the reloader there?               */
 
-/* Look for the reloader. */
-int EXPORT
+/* Look for the reloader and bind its registration entry points. */
+short EXPORT
+#ifdef GCWINNT
+anxLoaderInit(void)
+#else
 anxloaderinit(void)
+#endif
 {
      HMODULE loader;
-     int (*inform)(void)=NULL;
+#ifdef GCWINNT
+     short (*inform)(void);
+
+     if (GetFileAttributes("anxloadr.mdf") == 0xFFFFFFFFUL) {
+          return(0);
+     }
+     loader=LoadLibrary("anxloadr");
+     if (!loader) {
+          return(0);
+     }
+     inform=(short (*)(void))GetProcAddress(loader,"_anxInformInit");
+     if (!inform || !(*inform)()) {
+          return(0);
+     }
+     anxregistermodule=(int (*)(struct module *))GetProcAddress(loader,"_anxRegisterModule");
+     anxunregistermodule=(int (*)(struct module *))GetProcAddress(loader,"_anxUnregisterModule");
+     anxregisterglobal=(int (*)(globcmd))GetProcAddress(loader,"_anxRegisterGlobal");
+     anxregisterglobalfix=(int (*)(globcmd,short))GetProcAddress(loader,"_anxRegisterGlobalFix");
+     anxunregisterglobal=(int (*)(globcmd))GetProcAddress(loader,"_anxUnregisterGlobal");
+     anxregistertextvar=(int (*)(char *,textvar))GetProcAddress(loader,"_anxRegisterTextvar");
+     anxunregistertextvar=(int (*)(textvar))GetProcAddress(loader,"_anxUnregisterTextvar");
+     anxregisteragent=(short (*)(struct agent *))GetProcAddress(loader,"_anxRegisterAgent");
+     anxunregisteragent=(int (*)(struct agent *))GetProcAddress(loader,"_anxUnregisterAgent");
+     anxdclvda=(short (*)(int))GetProcAddress(loader,"_anxDclvda");
+     anxdclmrq=(short (*)(int))GetProcAddress(loader,"_anxDclmrq");
+     anxhookvoid=(short (*)(int,voidrou))GetProcAddress(loader,"_anxHookVoid");
+     anxunhookvoid=(int (*)(int,voidrou))GetProcAddress(loader,"_anxUnHookVoid");
+     anxhookannounce=(short (*)(voidrou))GetProcAddress(loader,"_anxHookAnnounce");
+     anxunhookannounce=(int (*)(voidrou))GetProcAddress(loader,"_anxUnHookAnnounce");
+#else
+     short (*inform)(void)=NULL;
 
      if (DosGetModHandle("ANXLOADR",&loader)) {
           loader=0;
@@ -77,11 +114,12 @@ anxloaderinit(void)
       || DosGetProcAddr(loader,"_ANXUNHOOKANNOUNCE",(PFN *)&anxunhookannounce)) {
           return(0);
      }
+#endif
      anxreloader=1;
      return(1);
 }
 
-/* Stgopt() without memory to be freed. */
+/* Read a string option into a static buffer and free the temporary copy. */
 char *
 anxstgopt(
 int msgnum)
@@ -95,7 +133,7 @@ int msgnum)
      return(option);
 }
 
-/* Worldgroup can't take anything back. */
+/* Fallback unregister stub when the reloader is not installed. */
 int
 no_undo()
 {
@@ -103,7 +141,7 @@ no_undo()
 }
 
 /* Reserve per-user volatile data through the standard host API. */
-int
+short
 plain_dclvda(
 int size)
 {
@@ -123,7 +161,7 @@ globcmd rouptr)
 int
 plain_registerglobalfix(
 globcmd rouptr,
-int place)
+short place)
 {
      return(anxglobalfix(rouptr,place));
 }
@@ -146,7 +184,7 @@ struct module *mod)
 }
 
 /* Reserve storage for a module request through the host API. */
-int
+short
 plain_dclmrq(
 int size)
 {
@@ -155,7 +193,7 @@ int size)
 }
 
 /* Register a client/server agent through the host API. */
-int
+short
 plain_registeragent(
 struct agent *agdptr)
 {
@@ -164,7 +202,7 @@ struct agent *agdptr)
 }
 
 /* Register a callback for system announcements. */
-int
+short
 plain_hookannounce(
 voidrou annorou)
 {
@@ -173,7 +211,7 @@ voidrou annorou)
 }
 
 /* Append a callback to the host hook array. */
-int
+short
 plain_hookvoid(
 int handle,
 voidrou rouptr)

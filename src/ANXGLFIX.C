@@ -7,11 +7,14 @@
  *                                                                         *
  ***************************************************************************/
 
+#ifdef GCWINNT
 #include <windows.h>
+#endif
 #include "gcomm.h"
 #include "majorbbs.h"
 #include "anxloalk.h"
 
+#ifdef GCWINNT
 /* Look up an exported procedure in ANXGLFIX.DLL if loaded. */
 static FARPROC
 get_glfix_proc(
@@ -25,6 +28,7 @@ char *name)
      }
      return(GetProcAddress(fixer,name));
 }
+#endif
 
 /* Register a global command at a given priority. */
 int
@@ -32,6 +36,7 @@ anxglobalfix(
 globcmd rouptr,
 short place)
 {
+#ifdef GCWINNT
      int (*globalfixcmd)(globcmd rouptr,short place);
 
      globalfixcmd=(int (*)(globcmd,short))get_glfix_proc("_GlobalFixCmd");
@@ -40,8 +45,20 @@ short place)
           return(1);
      }
      return((*globalfixcmd)(rouptr,place));
+#else
+     HMODULE fixer;
+     int (*globalfixcmd)(globcmd rouptr,short place);
+
+     if (DosGetModHandle("ANXGLFIX",&fixer)
+      || DosGetProcAddr(fixer,"_GLOBALFIXCMD",(PFN *)&globalfixcmd)) {
+          globalcmd(rouptr);
+          return(1);
+     }
+     return((*globalfixcmd)(rouptr,place));
+#endif
 }
 
+#ifdef GCWINNT
 /* Register a cycle function at a given priority via ANXGLFIX.DLL. */
 int
 anxglobalfixcyc(
@@ -75,3 +92,4 @@ char *name)
      }
      return((*evaltvar)(name));
 }
+#endif

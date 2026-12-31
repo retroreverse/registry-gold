@@ -1,4 +1,4 @@
-"""Extract activation constants from the reference NT ANXREG.DLL into src/LICENSE.H.
+"""Extract activation constants from the reference NT ANXREG.DLL into ../src/LICENSE.H.
 
 Reads the reference DLL read-only and prints nothing of the extracted values.
 """
@@ -33,7 +33,7 @@ def cquote(s):
     return '"' + s.replace('\\', '\\\\').replace('"', '\\"') + '"'
 
 
-def extract_license(dll_path=DLL, out_path=ROOT / 'src/LICENSE.H'):
+def extract_license(dll_path=DLL, out_path=ROOT.parent / 'src/LICENSE.H'):
     raw = Path(dll_path).read_bytes()
     code, code_va = section_data(raw, 'CODE')
     data, data_va = section_data(raw, 'DATA')

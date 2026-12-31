@@ -11,9 +11,13 @@ if "%TARGET%"=="" set TARGET=ALL
 
 if /i "%TARGET%"=="ALL" call dos_build.bat
 if /i "%TARGET%"=="DOS" call dos_build.bat
-if /i "%TARGET%"=="ALL" goto do_utils
+if /i "%TARGET%"=="ALL" goto do_nt
+if /i "%TARGET%"=="NT" goto do_nt
 if /i "%TARGET%"=="UTILS" goto do_utils
 goto end
+:do_nt
+if exist nt\BUILD.BAT (pushd nt & call BUILD.BAT & popd)
+if /i "%TARGET%"=="NT" goto end
 :do_utils
 if exist utils\anxinst-reg\BUILD.BAT (pushd utils\anxinst-reg & call BUILD.BAT & popd)
 

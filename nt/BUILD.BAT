@@ -9,17 +9,17 @@ if "%WG3LIB%"=="" set WG3LIB=.\vendor\lib
 if not exist obj mkdir obj
 if not exist out mkdir out
 
-set CFLAGS=-c -w- -3 -a4 -WM -D_RTLDLL -DGCWINNT -d -K -k- -Isrc -Iobj -I%WG3INC% -I%BC5%\INCLUDE
+set CFLAGS=-c -w- -3 -a4 -WM -D_RTLDLL -DGCWINNT -d -K -k- -I..\src -Iobj -I%WG3INC% -I%BC5%\INCLUDE
 
-%BC5%\BIN\BCC32.EXE %CFLAGS% -oobj\ANXREG.OBJ src\ANXREG.C
+%BC5%\BIN\BCC32.EXE %CFLAGS% -oobj\ANXREG.OBJ ..\src\ANXREG.C
 if errorlevel 1 goto fail
-%BC5%\BIN\BCC32.EXE %CFLAGS% -oobj\ANXLOALK.OBJ src\ANXLOALK.C
+%BC5%\BIN\BCC32.EXE %CFLAGS% -oobj\ANXLOALK.OBJ ..\src\ANXLOALK.C
 if errorlevel 1 goto fail
-%BC5%\BIN\BCC32.EXE %CFLAGS% -oobj\ANXGLFIX.OBJ src\ANXGLFIX.C
+%BC5%\BIN\BCC32.EXE %CFLAGS% -oobj\ANXGLFIX.OBJ ..\src\ANXGLFIX.C
 if errorlevel 1 goto fail
-%BC5%\BIN\BCC32.EXE %CFLAGS% -oobj\ANXACT.OBJ src\ANXACT.C
+%BC5%\BIN\BCC32.EXE %CFLAGS% -oobj\ANXACT.OBJ ..\src\ANXACT.C
 if errorlevel 1 goto fail
-%BC5%\BIN\BCC32.EXE %CFLAGS% -oobj\ANXFE2.OBJ src\ANXFE2.C
+%BC5%\BIN\BCC32.EXE %CFLAGS% -oobj\ANXFE2.OBJ ..\src\ANXFE2.C
 if errorlevel 1 goto fail
 
 %BC5%\BIN\TLINK32.EXE -Tpd -ap -c -m -V3.10 %BC5%\LIB\C0D32.OBJ obj\ANXREG.OBJ obj\ANXLOALK.OBJ obj\ANXGLFIX.OBJ obj\ANXACT.OBJ obj\ANXFE2.OBJ,out\anxreg.DLL,out\ANXREG.MAP,%BC5%\LIB\CW32MTI.LIB %BC5%\LIB\IMPORT32.LIB %WG3LIB%\wgserver.lib %WG3LIB%\galgsbl.lib

@@ -111,7 +111,11 @@ char *product)
      }
      id^=ACTKEY1;
      version^=ACTKEY2;
+#ifdef GCWINNT
      mask=((prodday&16)>>2)*ACTKEY3+ACTKEY3;
+#else
+     mask=(((prodday&16)>>2)+1)*ACTKEY3;
+#endif
      prodid^=mask;
      prodver^=mask*2;
      if (id != prodid || (version&7) != (prodver&7)) {

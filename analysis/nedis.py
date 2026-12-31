@@ -6,10 +6,10 @@ import re, subprocess, sys, tempfile
 from pathlib import Path
 sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
 from ne import NE
-DEFS = Path.home().joinpath('agent/wgmod/wg312-recovery/older-cd/dos/unpacked/GALSRC/SRC__DLIBDOS.ZIP/DLIB')
+DEFS = Path(os.environ.get('WG3_DOS_SDK', str(Path.home().joinpath('agent/wgmod/wg312-recovery/older-cd/dos/unpacked/GALSRC')))) / 'SRC__DLIBDOS.ZIP/DLIB'
 
 
-LIBS = Path(os.environ.get('RETRO_WORKSPACE', '.')) / 'research/wg200-patches/toolchain/WG20DLIB'
+LIBS = Path(os.environ.get('RETRO_WORKSPACE') or Path(__file__).resolve().parents[4]) / 'research/wg200-patches/toolchain/WG20DLIB'
 
 
 def imports():

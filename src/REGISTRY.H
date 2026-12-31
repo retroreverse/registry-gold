@@ -2,7 +2,7 @@
  *                                                                         *
  *   REGISTRY.H                                                            *
  *                                                                         *
- *   Records and constants of Registry Gold 1.03a NT (ANXREG.C).           *
+ *   Records and constants of Registry Gold 1.03 / 1.03a (ANXREG.C).       *
  *                                                                         *
  ***************************************************************************/
 
@@ -14,9 +14,15 @@
 #include "anxfe2.h"
 
 #define REGNAME   "Annex Registry Gold"
+#ifdef GCWINNT
 #define REGVER    "1.03a"
 #define REGDATE   __DATE__
 #define REGTIME   __TIME__
+#else
+#define REGVER    "1.03"
+#define REGDATE   "Apr  9 1997"         /* when the released DLL was compiled */
+#define REGTIME   "16:05:03"
+#endif
 
 #define MAXFLD    32               /* most fields a sysop can define       */
 #define MAXCHC    25               /* most choices of one field            */
@@ -26,7 +32,11 @@
 #define PICSIZ    25               /* size of the name of a picture file   */
 #define TMPSIZ    40               /* size of the name of a temporary file */
 #define EXPSIZ    32               /* size of the name of an export file   */
+#ifdef GCWINNT
 #define TXTSIZ    1932             /* room for the fields of a record      */
+#else
+#define TXTSIZ    1934             /* room for the fields of a record      */
+#endif
 #define SWDSIZ    80               /* size of the words to look for        */
 #define MAXSWD    5                /* most words to look for               */
 #define LINSIZ    512              /* longest line of an import file       */
@@ -52,9 +62,9 @@ struct record {                    /* one user in ANXREG.DAT               */
      short date;                   /* +0x1E Date of the last change.       */
      short offset[MAXFLD];         /* +0x20 Offsets of field text.         */
      short flags;                  /* +0x60 Attached file/approval flags.  */
-     long picture;                 /* +0x64 Number used in attachment name.*/
-     long numbered;                /* +0x68 Assigned entry number.         */
-     char text[TXTSIZ];            /* +0x6C Field strings.                 */
+     long picture;                 /* +0x62 DOS / +0x64 NT attachment num. */
+     long numbered;                /* +0x66 DOS / +0x68 NT entry number.   */
+     char text[TXTSIZ];            /* +0x6A DOS / +0x6C NT field strings.  */
 };
 
 #define HDRSIZ    (sizeof(struct record)-TXTSIZ) /* offset of the text     */

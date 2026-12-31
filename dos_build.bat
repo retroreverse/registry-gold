@@ -15,15 +15,15 @@ if not exist obj mkdir obj
 if not exist out mkdir out
 
 echo Building DOS target ANXREG.DLL using %BC_DIR%\BIN\BCC.EXE ...
-%BC_DIR%\BIN\BCC.EXE -c -ml -2 -w- -K -k- -N- -d -ISRC -I%WG_INC% -I%BC_DIR%\INCLUDE -I%PHAR_DIR%\INC -nobj SRC\ANXREG.C
+%BC_DIR%\BIN\BCC.EXE -c -ml -2 -w- -K -k- -N- -d -Isrc -I%WG_INC% -I%BC_DIR%\INCLUDE -I%PHAR_DIR%\INC -nobj src\ANXREG.C
 if errorlevel 1 goto fail
-%BC_DIR%\BIN\BCC.EXE -c -ml -2 -w- -K -k- -N- -d -ISRC -I%WG_INC% -I%BC_DIR%\INCLUDE -I%PHAR_DIR%\INC -nobj SRC\ANXLOALK.C
+%BC_DIR%\BIN\BCC.EXE -c -ml -2 -w- -K -k- -N- -d -Isrc -I%WG_INC% -I%BC_DIR%\INCLUDE -I%PHAR_DIR%\INC -nobj src\ANXLOALK.C
 if errorlevel 1 goto fail
-%BC_DIR%\BIN\BCC.EXE -c -ml -2 -w- -K -k- -N- -d -ISRC -I%WG_INC% -I%BC_DIR%\INCLUDE -I%PHAR_DIR%\INC -nobj SRC\ANXGLFIX.C
+%BC_DIR%\BIN\BCC.EXE -c -ml -2 -w- -K -k- -N- -d -Isrc -I%WG_INC% -I%BC_DIR%\INCLUDE -I%PHAR_DIR%\INC -nobj src\ANXGLFIX.C
 if errorlevel 1 goto fail
-%BC_DIR%\BIN\BCC.EXE -c -ml -2 -w- -K -k- -N- -d -ISRC -I%WG_INC% -I%BC_DIR%\INCLUDE -I%PHAR_DIR%\INC -nobj SRC\ANXACT.C
+%BC_DIR%\BIN\BCC.EXE -c -ml -2 -w- -K -k- -N- -d -Isrc -I%WG_INC% -I%BC_DIR%\INCLUDE -I%PHAR_DIR%\INC -nobj src\ANXACT.C
 if errorlevel 1 goto fail
-%BC_DIR%\BIN\BCC.EXE -c -ml -2 -w- -K -k- -N- -d -ISRC -I%WG_INC% -I%BC_DIR%\INCLUDE -I%PHAR_DIR%\INC -nobj SRC\ANXFE2.C
+%BC_DIR%\BIN\BCC.EXE -c -ml -2 -w- -K -k- -N- -d -Isrc -I%WG_INC% -I%BC_DIR%\INCLUDE -I%PHAR_DIR%\INC -nobj src\ANXFE2.C
 if errorlevel 1 goto fail
 
 %BC_DIR%\BIN\TLINK.EXE /Tw /c /C /m /n obj\ANXREG.obj + obj\ANXLOALK.obj + obj\ANXGLFIX.obj + obj\ANXACT.obj + obj\ANXFE2.obj, out\ANXREG.DLL, out\ANXREG.map, %WG_LIB%\wgserver.lib %WG_LIB%\galgsbl.lib %BC_DIR%\LIB\cl.lib

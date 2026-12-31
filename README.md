@@ -8,18 +8,18 @@ Unified MajorBBS / Worldgroup source repository (DOS + NT + support utilities).
 |---|---|
 | **Module / Game** | Registry Gold |
 | **DLL / Binary ID(s)** | `ANXREG.DLL` |
-| **Version(s)** | 1.03 (WG3 DOS) |
+| **Version(s)** | 1.03 (WG3 DOS) / 1.03a (WG3 NT) |
 | **DOS Platform** | Yes (BC++ 5.0 NE16) |
-| **NT Platform** | No |
-| **DOS Byte-Exact** | Whole-DLL Exact (private LICENSE.H omitted from git) |
-| **NT Byte-Exact** | N/A |
+| **NT Platform** | Yes (BC++ 5.0 PE32) |
+| **DOS Byte-Exact** | Tier 1 -- Whole-File Exact (`cmp -s` exit 0; private `LICENSE.H` extracted at build time) |
+| **NT Byte-Exact** | Tier 1 -- Whole-File Exact (`cmp -s` exit 0; private `LICENSE.H` extracted at build time) |
 | **Humanization** | Full |
-| **Source Unification** | Single-platform clean repository |
+| **Source Unification** | Unified `src/` (`#ifdef GCWINNT`) |
 | **Support Utilities** | 1 attached utility pack(s) |
 
 ## Follow-Up Sweep Notes
 
-- `SRC/LICENSE.H` (private vendor license data) intentionally omitted from git repository.
+- `LICENSE.H` (private vendor activation constants) is intentionally omitted from the git repository and extracted on the fly from the read-only reference DLL at build time (`analysis/mkprivate.py` for DOS, `nt/mkprivate.py` for NT).
 
 ## Build & Verification
 
@@ -34,13 +34,11 @@ Original per-target handoff and recovery notes are preserved in `dos/`, `nt/`, `
 
 ## Known Original Bugs & DOS/NT Notes
 
-> Preserved verbatim to maintain byte-exactness (`cmp -s` exit 0) against the original binary.
+> Preserved verbatim to maintain byte-exactness (`cmp -s` exit 0) against the original binaries.
 
-- **Documented match-only forms, quirks & divergences (from original handoff/recovery docs):**
-  - *Summary & Verification Results:*
-    - 8 standard modules (`LINGO.C`, `EXPLODE.C`, `SETCNF.C`, `CATASTRO.C`, `MSGRDR.C`, `DSKUTL.C`, `SPR.C`, `STZCPY.C`):
-    - 2 `_TEXT` file-open counter overrides (`OPEN.C`, `CLOSE.C`):
-    - `BCC -ml -zC_TEXT -d -O -Z -Ob -c -IB:\INCLUDE OPEN.C`
+- **Unified `src/` (`#ifdef GCWINNT`):** Both DOS v1.03 (`ANXREG.DLL`, 55,325 bytes, SHA-256 `a50a5c28909536501e6151c8bb520975d5f9fcef9823a556791325ce6c45fd31`) and NT v1.03a (`ANXREG.DLL`, 40,960 bytes, SHA-256 `ce06f70553a596839c2c90f67f4ec3ca0ad15b7ce59dc88818a09709c5af5685`) build byte-identically from the single unified `src/` tree.
+- See [HANDOFF.md](HANDOFF.md) for DOS v1.03 build/verstamp notes and [nt/DIFF_DOS_VS_NT.md](nt/DIFF_DOS_VS_NT.md) for full DOS v1.03 vs. NT v1.03a differences.
+- Preserved original quirks include: `sessiondrawerror` assigned twice in `forget_editor()` (`src/ANXFE2.C`), `send_thumb()` checking `PICOK` instead of `THMOK` (`src/ANXREG.C`), and `struct regvda.screen[MAXFLD+3]` off-by-one sizing (`src/REGISTRY.H`).
 
 ## Preservation & Rights Disclaimer
 

@@ -11,7 +11,7 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent
 REF_DIR = Path(os.environ.get('REF_DIR', str(ROOT / 'ref')))
-REF = REF_DIR / 'ANXREG.DLL'
+REF = Path(os.environ.get('REF_DLL', str(REF_DIR / 'ANXREG.DLL')))
 BUILT = ROOT / 'out/ANXREG.DLL'
 
 

@@ -6,12 +6,15 @@
  *                                                                         *
  ***************************************************************************/
 
+#ifdef GCWINNT
+#include <windows.h>
+#endif
 #include "gcomm.h"
 #include "majorbbs.h"
 #include "anxfe2.h"
 
 void EXPORT fe2_funcs_begin(void);
-void EXPORT anxdepend__anxfed2(int loaded);
+void EXPORT anxdepend__anxfed2(short loaded);
 void EXPORT fe2_funcs_end(void);
 int no_editor();
 
@@ -22,7 +25,7 @@ int (*sessiondrawfield)(void)=NULL;
 int (*sessionactivatefield)(void)=NULL;
 int (*sessiondrawerror)(void)=NULL;
 int (*sessionpadstring)(void)=NULL;
-int fe2linked=0;                   /* is FEdit II there?                   */
+short fe2linked=0;                 /* is FEdit II there?                   */
 
 /* Mark the start of the FEdit II link routines. */
 void EXPORT
@@ -31,13 +34,38 @@ fe2_funcs_begin(void)
 }
 
 /* Load the FEdit II entry points and check compatibility. */
-int
+short
 find_editor(void)
 {
      int (*checkeditorversion)(int version);
      HMODULE editor;
      int rc;
 
+#ifdef GCWINNT
+     editor=LoadLibrary("ANXFED2.DLL");
+     if (!editor) {
+          return(2);
+     }
+     checkeditorversion=(int (*)(int))GetProcAddress(editor,"_CheckEditorVersion");
+     if (!checkeditorversion) {
+          return(1);
+     }
+     rc=(*checkeditorversion)(FE2VER);
+     if (rc) {
+          return(rc > 0 ? 4 : 3);
+     }
+     sessionshow=(int (*)(struct fe2session *,int,int))GetProcAddress(editor,"_SessionShow");
+     sessionhide=(int (*)(void))GetProcAddress(editor,"_SessionHide");
+     sessionexit=(int (*)(void))GetProcAddress(editor,"_SessionExit");
+     sessiondrawfield=(int (*)(void))GetProcAddress(editor,"_SessionDrawField");
+     sessiondrawerror=(int (*)(void))GetProcAddress(editor,"_SessionDrawError");
+     sessionactivatefield=(int (*)(void))GetProcAddress(editor,"_SessionActivateField");
+     sessionpadstring=(int (*)(void))GetProcAddress(editor,"_SessionPadString");
+     if (!sessionshow || !sessionhide || !sessionexit || !sessiondrawfield
+      || !sessiondrawerror || !sessionactivatefield || !sessionpadstring) {
+          return(1);
+     }
+#else
      if (DosGetModHandle("ANXFED2",&editor)) {
           return(2);
      }
@@ -57,6 +85,7 @@ find_editor(void)
       || DosGetProcAddr(editor,"_SESSIONPADSTRING",(PFN *)&sessionpadstring)) {
           return(1);
      }
+#endif
      fe2linked=1;
      return(0);
 }
@@ -67,7 +96,7 @@ forget_editor(void)
 {
      fe2linked=0;
      sessionshow=sessionhide=sessionexit=sessiondrawfield=no_editor;
-                                   /* Original: one of these twice         */
+                                   /* (sic) sessiondrawerror assigned twice */
      sessiondrawerror=sessionactivatefield=sessiondrawerror=sessionpadstring=no_editor;
 }
 
@@ -81,7 +110,7 @@ no_editor()
 /* The reloader (un)loaded FEdit II. */
 void EXPORT
 anxdepend__anxfed2(
-int loaded)
+short loaded)
 {
      if (!loaded || find_editor()) {
           forget_editor();

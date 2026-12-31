@@ -1,14 +1,14 @@
-"""Write the build inputs of ANXREG.DLL (Registry Gold 1.03, Worldgroup 3 DOS) into build/: the sources from SRC/, the
-staged vendor files, BUILD.LNK and the two batch files.  build.py writes INC.CFG."""
+"""Write the build inputs of ANXREG.DLL (Registry Gold 1.03, Worldgroup 3 DOS) into build/: the sources from src/, the
+staged vendor files, BUILD.LNK and the two batch files.  orig_build.py writes INC.CFG."""
 from hashlib import sha256
 from pathlib import Path
 import os, re, shutil, time
 import archive
 
 HERE = Path(__file__).resolve().parent
-SRC, OUT, REF = HERE / 'SRC', HERE / 'build', HERE / 'ref'
-DEDOS = Path(os.environ.get('RETRO_WORKSPACE', '.'))
-SDK = Path.home().joinpath('agent/wgmod/wg312-recovery/older-cd/dos/unpacked/GALSRC')     # Worldgroup 3.00 DOS SDK
+SRC, OUT, REF = HERE / 'src', HERE / 'build', HERE / 'ref'
+DEDOS = Path(os.environ.get('RETRO_WORKSPACE') or HERE.parents[2])
+SDK = Path(os.environ.get('WG3_DOS_SDK', str(Path.home().joinpath('agent/wgmod/wg312-recovery/older-cd/dos/unpacked/GALSRC'))))     # Worldgroup 3.00 DOS SDK
 BC5LIB = DEDOS / 'research/wg313-nt/toolchain/BC5/LIB'
 PHAR = DEDOS / 'research/dos-ico/toolchain/PHAR312'                 # Phar Lap 286|DOS-Extender 3.12
 # BCH286.LIB is made as Phar Lap documents it: MKLIB.BAT puts the modules of TMPH.LIB into Borland's CH.LIB
@@ -87,6 +87,12 @@ def main():
     OUT.mkdir()
     reference()
     for f in SRC.iterdir(): put(f.name, f.read_text('ascii').splitlines())
+    if not (OUT / 'LICENSE.H').exists():
+        import importlib.util
+        spec = importlib.util.spec_from_file_location('dos_mkprivate', HERE / 'analysis/mkprivate.py')
+        mod = importlib.util.module_from_spec(spec)
+        spec.loader.exec_module(mod)
+        mod.extract_license(REF / 'ANXREG.DLL', OUT / 'LICENSE.H')
     put('VERSTAMP.C', (HERE / 'TOOLS/VERSTAMP.C').read_text('ascii').splitlines())
     for n in ('C0H.OBJ', 'CH.LIB'): shutil.copyfile(BC5LIB / n, OUT / n)     # only for VERSTAMP.EXE
     for name in DEFS: put(name + '.DEF', parse_def(SDK / f'SRC__DLIBDOS.ZIP/DLIB/{name}.DEF'))
