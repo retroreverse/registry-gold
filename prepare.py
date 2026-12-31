@@ -7,7 +7,7 @@ import archive
 
 HERE = Path(__file__).resolve().parent
 SRC, OUT, REF = HERE / 'SRC', HERE / 'build', HERE / 'ref'
-DEDOS = Path.home().joinpath('agent/dedos')
+DEDOS = Path(os.environ.get('RETRO_WORKSPACE', '.'))
 SDK = Path.home().joinpath('agent/wgmod/wg312-recovery/older-cd/dos/unpacked/GALSRC')     # Worldgroup 3.00 DOS SDK
 BC5LIB = DEDOS / 'research/wg313-nt/toolchain/BC5/LIB'
 PHAR = DEDOS / 'research/dos-ico/toolchain/PHAR312'                 # Phar Lap 286|DOS-Extender 3.12

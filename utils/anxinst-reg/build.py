@@ -27,9 +27,9 @@ import zipfile
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent
-DEDOS = Path.home().joinpath("agent/dedos")
+DEDOS = Path(os.environ.get('RETRO_WORKSPACE', '.'))
 ARCHIVES_ROOT = Path(
-    "/home/retroreverse/Claude/ibw/bbs/software/MAJORBBS-WORLDGROUP/2 Modules"
+    os.path.join(os.environ.get('RETRO_WORKSPACE', '.'), 'software/MAJORBBS-WORLDGROUP/2 Modules')
 )
 
 # Toolchains and SDKs (read-only)

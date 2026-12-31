@@ -16,7 +16,7 @@ No post-link binary patching and no `db` machine-code blobs are used anywhere.
 
 ## Source Archives (Read-Only)
 
-All archives are under `/home/retroreverse/Claude/ibw/bbs/software/MAJORBBS-WORLDGROUP/2 Modules/`:
+All archives are under `<reference-archive-path> Modules/`:
 
 1. **`TCPUIDCN.EXE`**:
    `Internet & Networking/Vircom Major TCP-IP/TCPLIB - TCPLIB 2.22-0 DOS.zip` -> inner `TCPLIB.ZIP` (imploded; extracted with `unzip -p`) -> `TCPUIDCN.EXE`
@@ -78,5 +78,5 @@ All DOS builds run inside `dosbox-staging --noprimaryconf --nolocalconf` with `S
 ## Reproducing
 
 ```bash
-python3 -I /home/retroreverse/agent/dedos/reconstructions/utilities/offline-helpers/build.py
+python3 -I <repo-path>
 ```
