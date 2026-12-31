@@ -237,7 +237,7 @@ int merge_msg_work(char *src, char *tmpdst, char *realdst)
         return 0;
     }
 
-    merge_buf = alczer(0x7fff);
+    merge_buf = alczer(32767);
     fprintf(logfp, "\tmerged %s into %s\n", src, realdst);
 
     for (;;) {
@@ -393,7 +393,7 @@ void error_msg(char *msg)
     movmem(frzseg(), saved, 4000);
     cursiz(NOCURS);
     explodeto(scn_pop, 0, 16, 60, 18, 5, 3);
-    sstatr(0x4f);
+    sstatr(79);
     prat(2, 1, msg);
     getch();
     cursiz(LILCURS);
@@ -424,13 +424,13 @@ void show_progress(char *title, int cur, int max)
     }
     if (title) {
         proff(17, 18);
-        sstatr(0x1f);
+        sstatr(31);
         prat(2, 1, "%-42.42s", title);
     }
     sprintf(pct, "%3ld%%", ((long)cur * 100L) / (long)max);
     bars = (int)(((long)cur * 42L) / (long)max);
     for (i = 1; i <= 42; i++) {
-        sstatr(i <= bars ? 0x30 : 0x03);
+        sstatr(i <= bars ? 48 : 3);
         if (i >= 20 && i <= 23) {
             prat(i + 1, 3, "%c", pct[i - 20]);
         } else {
@@ -575,9 +575,9 @@ int copy_file(char *src, char *dst, int mode)
         fclose(infp);
         return 0;
     }
-    buf = alcmem(0x7fff);
+    buf = alcmem(32767);
     do {
-        nread = fread(buf, 1, 0x7fff, infp);
+        nread = fread(buf, 1, 32767, infp);
         if (nread > 0) {
             nwritten = fwrite(buf, 1, nread, outfp);
             if (nwritten < nread) {
@@ -589,7 +589,7 @@ int copy_file(char *src, char *dst, int mode)
                 return 0;
             }
         }
-    } while (nread == 0x7fff);
+    } while (nread == 32767);
     free(buf);
     fclose(infp);
     fclose(outfp);
@@ -688,9 +688,9 @@ int decompress_file(char *src, char *dst)
         fclose(outfp);
         return 0;
     }
-    buf = alcmem(0x7fff);
+    buf = alcmem(32767);
     do {
-        nread = read_decomp((unsigned char *)buf, 0x7fff);
+        nread = read_decomp((unsigned char *)buf, 32767);
         if (nread > 0) {
             nwritten = fwrite(buf, 1, nread, outfp);
             if (nwritten < nread) {
@@ -703,7 +703,7 @@ int decompress_file(char *src, char *dst)
                 return 0;
             }
         }
-    } while (nread == 0x7fff);
+    } while (nread == 32767);
     free(buf);
     free_decomp_tables();
     fclose(decomp_fp);
@@ -823,12 +823,12 @@ int view_file(char *fname, char *title)
     explode(scn_view, 0, 0, 79, 24);
     cursiz(NOCURS);
     ansion(1);
-    sstatr(0x3f);
+    sstatr(63);
     prat(1, 0, "%s", title);
 
     do {
         fseek(fp, offsets[top], 0);
-        sstatr(0x1e);
+        sstatr(30);
         for (row = 0; row < 23; row++) {
             if (top + row > 0 && offsets[top + row] == 0L) {
                 offsets[top + row] = ftell(fp);
@@ -855,10 +855,10 @@ int view_file(char *fname, char *title)
             prat(1, row + 1, "%-78.78s", tmp1);
         }
         if (row < 23) {
-            sstatr(0x1b);
+            sstatr(27);
             prat(1, row + 1, "%-78.78s", "                               (END OF FILE)");
         }
-        sstatr(0x17);
+        sstatr(23);
         while (++row < 23) {
             prat(1, row + 1, "%-78.78s", "");
         }
@@ -914,8 +914,8 @@ void stuff_kbd(char *s)
     buf_end = peek(0x40, 0x82);
     tail = peek(0x40, 0x1c);
     while (*s) {
-        pokeb(0x40, tail++, *s++);
-        pokeb(0x40, tail++, 0);
+        pokeb(64, tail++, *s++);
+        pokeb(64, tail++, 0);
         if (tail >= buf_end) {
             tail = buf_start;
         }
@@ -1066,7 +1066,7 @@ int step_search_bbs(void)
                 break;
             }
         }
-        sstatr(0x2f);
+        sstatr(47);
         prat(13, 1, "%c", drv + '@');
         if (getcurdir(drv, linebuf)) {
             continue;
@@ -1152,7 +1152,7 @@ int step_disk_space(void)
     avail = dskfre(dst_dir[0] - '@') / 1024L;
     if (avail < needed) {
         explodeto(scn_pop, 46, 6, 79, 11, 25, 7);
-        sstatr(0x4f);
+        sstatr(79);
         prat(11, 2, "%c", dst_dir[0]);
         prat(24, 3, "%sKB", l2as(needed));
         prat(25, 4, "%sKB", l2as(avail));
@@ -1182,8 +1182,8 @@ int step_version(void)
         ver_mode = 0;
     }
     explodeto(scn_prog, 35, 0, 71, 9, 25, 7);
-    selatr = 0x5f;
-    nslatr = 0x17;
+    selatr = 95;
+    nslatr = 23;
     chcs[0] = choices[0];
     chcs[1] = choices[1];
     chcs[2] = NULL;
@@ -1268,14 +1268,14 @@ int step_confirm(void)
     int i;
 
     explodeto(scn_conf, 0, 0, 45, 22, 20, 1);
-    sstatr(0x1a);
+    sstatr(26);
     prat(2, 4, "%-42.42s", src_dir);
     if (read_ini(ini_path, "[General]", "Product=", linebuf, 256)) {
         read_ini(ini_path, "[General]", "Version=", tmp1, 256);
-        sstatr(0x1f);
+        sstatr(31);
         prat(2, 5, "%-36.36s %5.5s", linebuf, tmp1);
     }
-    sstatr(0x1a);
+    sstatr(26);
     prat(2, 8, "%-42.42s", dst_dir);
     prat(15, 10, "%29.29s", target_name);
     if (do_backup) {
@@ -1285,8 +1285,8 @@ int step_confirm(void)
         prat(41, 12, "NO");
         prat(2, 14, "%42.42s", "");
     }
-    selatr = 0x5f;
-    nslatr = 0x17;
+    selatr = 95;
+    nslatr = 23;
     for (i = 0; i < 3; i++) {
         chcs[i] = choices[i];
     }
@@ -1649,7 +1649,7 @@ int edit_serial(char *fname, char *optname, char *prompt)
     serial[i] = '\0';
 
     explodeto(scn_prog, 46, 10, 78, 23, 24, 6);
-    sstatr(0x1a);
+    sstatr(26);
     prat(16 - strlen(prompt) / 2, 2, "%s", prompt);
     i = edtval(36, 12, 10, serial, val_serial, ALLCAPS);
     if (!i || serial[0] == '\0' || isspace(serial[0])) {
@@ -2030,7 +2030,7 @@ int main(int argc, char *argv[])
     }
 
     explode(scn_bg, 0, 0, 79, 24);
-    sstatr(0x0b);
+    sstatr(11);
     prat(63, 6, "Version %s", ANX_VERSION);
     view_file("readme.1st", "Welcome to Annex Installer!  Before you install, please read this:");
 
@@ -2058,7 +2058,7 @@ int main(int argc, char *argv[])
     } else {
         i = 0;
         for (rc = 0, vram = (int *)frzseg(); rc < 4000; rc += 2) {
-            *vram++ = 0x0200;
+            *vram++ = 512;
         }
         fprintf(logfp, "Install successful!\n");
         explodeto(scn_pop, 46, 12, 73, 15, 28, 14);

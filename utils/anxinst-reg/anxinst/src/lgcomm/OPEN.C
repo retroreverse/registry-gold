@@ -19,7 +19,7 @@ static int near pascal _Create(const char *pathP, int attrib)
 {
      asm push ds
      _CX = attrib;
-     _AH = 0x3C;
+     _AH = 60;
      asm lds dx, pathP
      asm int 21h
      asm pop ds
@@ -34,7 +34,7 @@ static void near pascal _Truncate(int handle)
      _BX = handle;
      asm sub cx, cx
      asm sub dx, dx
-     _AH = 0x40;
+     _AH = 64;
      asm int 21h
 }
 
@@ -60,7 +60,7 @@ int open(const char *pathP, int access, int handle)
                attrib = (handle & S_IWRITE) ? 0 : FA_RDONLY;
           }
           else if (access & O_EXCL) {
-               return __IOerror(0x50);
+               return __IOerror(80);
           }
           else {
                goto open_existing;

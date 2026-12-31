@@ -41,7 +41,7 @@ memcata(void)
      catamsg(0,"There is not enough memory to continue.");
      printf("Please either reduce your memory requirements\n");
      printf("or install more memory, and try again.\n");
-     setatr(0x4E);
+     setatr(78);
      printf("    << Press any key to proceed >>");
      getchc();
      savex=curcurx();
@@ -67,7 +67,7 @@ dblcat(void)
      if (++catact > 1) {
           setwin(0L,7+5,8+2,7+63,8+6,0);
           locate(savex,savey);
-          setatr(0x4E);
+          setatr(78);
           printf("\n         \x10\x10\x10 YOU SHOULD REBOOT YOUR COMPUTER \x11\x11\x11\n");
           cursact(1);
           locate(0,23);
@@ -262,5 +262,5 @@ int blink)
      explodeto((char *)catawin,0,0,66,8,7,8);
      setwin(0L,7+5,8+2,7+63,8+6,0);
      locate(7+5,8+2);
-     setatr(0x4F);
+     setatr(79);
 }

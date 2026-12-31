@@ -1084,7 +1084,7 @@ struct version *answer)
      }
      stzcpy(answer->date,REGDATE,12);
      stzcpy(answer->time,REGTIME,9);
-     answer->bbs=0x300;
+     answer->bbs=768;
      answer->compiler=__BORLANDC__;
      return(1);
 }

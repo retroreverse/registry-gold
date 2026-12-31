@@ -396,9 +396,9 @@ static int cl_block(void)
     long rat;
 
     c_checkpoint = in_count + CHECK_GAP;
-    if (in_count > 0x007fffffL) {
+    if (in_count > 8388607L) {
         if ((rat = bytes_out >> 8) == 0)
-            rat = 0x7fffffffL;
+            rat = 2147483647L;
         else
             rat = in_count / rat;
     } else {
