@@ -1,3 +1,6 @@
+/* COMPRESS.C: Stream codec for the DOS ANNEX installer. Exposes
+ * incremental encode and decode entry points. */
+
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
@@ -12,19 +15,19 @@
 #define BLOCK_MASK 0x80
 #define CHECK_GAP 10000
 
-static int d_maxbits_alloc = BITS;
-static int d_maxbits = BITS;
-static long d_maxmaxcode = 1L << BITS;
-static unsigned short *tab_prefix[9] = { 0 };
-static unsigned char *de_stack = NULL;
-static long d_free_ent = 0;
-static int d_block_compress = BLOCK_MASK;
-static int d_clear_flg = 0;
-static long d_checkpoint = CHECK_GAP;
-static int (*get_fn)(void) = NULL;
+static int d_maxbits_alloc = BITS; /* Decoder dictionary width used for allocation. */
+static int d_maxbits = BITS; /* Maximum code width accepted for the current stream. */
+static long d_maxmaxcode = 1L << BITS; /* Upper bound for the largest-width code. */
+static unsigned short *tab_prefix[9] = { 0 }; /* Dictionary prefix codes split into allocation blocks. */
+static unsigned char *de_stack = NULL; /* Stack for reversing a decoded dictionary string. */
+static long d_free_ent = 0; /* Next available decoder dictionary entry. */
+static int d_block_compress = BLOCK_MASK; /* Whether the stream uses dictionary clear codes. */
+static int d_clear_flg = 0; /* Reset the decoder code width on the next read. */
+static long d_checkpoint = CHECK_GAP; /* Input position for the next ratio check. */
+static int (*get_fn)(void) = NULL; /* Callback supplying one compressed input byte. */
 
-int zip_errno = 0;
-char *zip_errors[11] = {
+int zip_errno = 0; /* Status code for the current codec operation. */
+char *zip_errors[11] = { /* Decode and encode status messages indexed by code. */
     "uninitialized zip processing",
     "not enough memory",
     "bad magic header",
@@ -38,18 +41,19 @@ char *zip_errors[11] = {
     "generic/internal error"
 };
 
-static unsigned char rmask[8] = { 0x00, 0x01, 0x03, 0x07, 0x0f, 0x1f, 0x3f, 0x7f };
+static unsigned char rmask[8] = { 0x00, 0x01, 0x03, 0x07, 0x0f, 0x1f, 0x3f, 0x7f }; /* Low-bit masks for unpacking variable-length codes. */
 
-static unsigned char gbuf[BITS];
-static long d_code;
-static long d_incode;
-static int d_n_bits;
-static long d_maxcode;
-static unsigned char *tab_suffix[8];
-static unsigned char *stackp;
-static long oldcode;
-static int finchar;
+static unsigned char gbuf[BITS]; /* Compressed input block for bit extraction. */
+static long d_code; /* Current decoder dictionary code. */
+static long d_incode; /* Code read before following its prefix chain. */
+static int d_n_bits; /* Current decoder code width. */
+static long d_maxcode; /* Code limit before widening the decoder. */
+static unsigned char *tab_suffix[8]; /* Dictionary suffix bytes split into allocation blocks. */
+static unsigned char *stackp; /* Next position in the decoder's expansion stack. */
+static long oldcode; /* Previous code used to add a dictionary entry. */
+static int finchar; /* First byte of the previous decoded string. */
 
+/* Read up to the requested byte count from the decoder input callback. */
 static int read_buf(unsigned char *buf, int n)
 {
     int i;
@@ -61,11 +65,12 @@ static int read_buf(unsigned char *buf, int n)
     return i;
 }
 
+/* Unpack the next variable-width code from the compressed input. */
 static long getcode(void)
 {
-    unsigned long code;
-    static int offset = 0;
-    static int size = 0;
+    unsigned long code; /* Variable-width code assembled from the input buffer. */
+    static int offset = 0; /* Next bit position in the current input block. */
+    static int size = 0; /* Last usable bit position in the current input block. */
     int r_off, bits;
     unsigned char *bp = gbuf;
 
@@ -104,8 +109,9 @@ static long getcode(void)
     return code;
 }
 
-static int d_started = 0;
+static int d_started = 0; /* Whether decoder setup has completed. */
 
+/* Allocate decoder tables sized for the input code width. */
 static int init_decomp_tables(int bits)
 {
     long remain;
@@ -180,6 +186,7 @@ static int init_decomp_tables(int bits)
     return d_maxbits_alloc;
 }
 
+/* Release the decoder's allocated dictionary and stack. */
 void free_decomp_tables(void)
 {
     int i;
@@ -205,6 +212,7 @@ void free_decomp_tables(void)
     }
 }
 
+/* Read the compressed stream header and initialize decoder state. */
 int init_decomp(int (*fn)(void))
 {
     int i;
@@ -240,6 +248,7 @@ int init_decomp(int (*fn)(void))
     return 0;
 }
 
+/* Expand compressed input into the caller's output buffer. */
 int read_decomp(unsigned char *buf, unsigned int len)
 {
     unsigned int count = 0;
@@ -304,30 +313,31 @@ int read_decomp(unsigned char *buf, unsigned int len)
     return count;
 }
 
-static int c_maxbits = BITS;
-static long c_maxmaxcode = 1L << BITS;
-static unsigned short *codetab[9] = { 0 };
-static long c_hsize = 69001L;
-static long c_free_ent = 0;
-static int c_block_compress = BLOCK_MASK;
-static int c_clear_flg = 0;
-static long c_ratio = 0;
-static long c_checkpoint = CHECK_GAP;
-static long in_count = 1;
+static int c_maxbits = BITS; /* Maximum code width for the output stream. */
+static long c_maxmaxcode = 1L << BITS; /* Maximum number of encoder dictionary entries. */
+static unsigned short *codetab[9] = { 0 }; /* Codes assigned to populated encoder hash slots. */
+static long c_hsize = 69001L; /* Number of slots used by the encoder hash table. */
+static long c_free_ent = 0; /* Next available encoder dictionary entry. */
+static int c_block_compress = BLOCK_MASK; /* Whether the encoder can reset its dictionary. */
+static int c_clear_flg = 0; /* Whether the encoder must reset its code width. */
+static long c_ratio = 0; /* Compression ratio saved at the previous checkpoint. */
+static long c_checkpoint = CHECK_GAP; /* Input byte count at the next compression ratio check. */
+static long in_count = 1; /* Number of input bytes consumed by the encoder. */
 static int (*put_fn)(int) = NULL;
-static unsigned char lmask[8] = { 0x00, 0x01, 0x03, 0x07, 0x0f, 0x1f, 0x3f, 0x7f };
-static int c_started = 0;
+static unsigned char lmask[8] = { 0x00, 0x01, 0x03, 0x07, 0x0f, 0x1f, 0x3f, 0x7f }; /* Masks for retaining the low bits of a partial output byte. */
+static int c_started = 0; /* Whether encoder setup has completed. */
 
-static long c_hsize_alloc;
-static int c_n_bits;
-static long c_maxcode;
-static long *htab[9];
-static int c_offset;
-static long bytes_out;
-static unsigned char cbuf[BITS];
-static int hshift;
-static unsigned int ent;
+static long c_hsize_alloc; /* Allocation size of the encoder hash table. */
+static int c_n_bits; /* Current encoder code width. */
+static long c_maxcode; /* Code limit before the encoder increases its width. */
+static long *htab[9]; /* Encoder hash table for dictionary lookups. */
+static int c_offset; /* Next bit position in the compressed output buffer. */
+static long bytes_out; /* Number of compressed bytes written. */
+static unsigned char cbuf[BITS]; /* Pending packed encoder output. */
+static int hshift; /* Shift used when hashing a dictionary key. */
+static unsigned int ent; /* Code for the input sequence accumulated so far. */
 
+/* Reset the encoder's dictionary lookup table. */
 static void cl_hash(long hsize)
 {
     register int i;
@@ -339,6 +349,7 @@ static void cl_hash(long hsize)
     }
 }
 
+/* Send buffered compressed bytes to the output callback. */
 static int write_buf(unsigned char *buf, int n)
 {
     c_offset = 0;
@@ -350,6 +361,7 @@ static int write_buf(unsigned char *buf, int n)
     return 0;
 }
 
+/* Pack an encoder code using the current bit width. */
 static int output_code(unsigned int code)
 {
     int r_off = c_offset;
@@ -391,6 +403,8 @@ static int output_code(unsigned int code)
     return 0;
 }
 
+/* Recalculate the compression ratio and clear the dictionary when it
+ * falls. */
 static int cl_block(void)
 {
     long rat;
@@ -417,6 +431,7 @@ static int cl_block(void)
     return 0;
 }
 
+/* Allocate the dictionary tables for the encoder. */
 static int init_comp_tables(int bits)
 {
     long remain;
@@ -483,6 +498,7 @@ static int init_comp_tables(int bits)
     return c_maxbits;
 }
 
+/* Release the encoder's allocated tables. */
 void free_comp_tables(void)
 {
     int i;
@@ -494,6 +510,7 @@ void free_comp_tables(void)
     codetab[0] = NULL;
 }
 
+/* Initialize encoder state and begin a compressed stream. */
 int init_comp(int (*fn)(int), long fsize, int bits)
 {
     long fcode;
@@ -540,6 +557,7 @@ int init_comp(int (*fn)(int), long fsize, int bits)
     return c_maxbits;
 }
 
+/* Feed input bytes to the encoder and emit completed codes. */
 int write_comp(unsigned char *buf, unsigned int len)
 {
     long fcode;
@@ -595,6 +613,7 @@ write_err:
     return -1;
 }
 
+/* Flush pending compressed data and finish the stream. */
 long close_comp(void)
 {
     if (output_code(ent) || write_buf(cbuf, (c_offset + 7) / 8)) {

@@ -96,25 +96,25 @@ int registry_state;                /* our module number                    */
 char *use_key;                     /* key for the registry                 */
 char *command;                     /* global command                       */
 char *module_page;                 /* where the registry is                */
-char *male_text;
-char *female_text;
-char *unknown_text;
+char *male_text; /* Display text for male users. */
+char *female_text; /* Display text for female users. */
+char *unknown_text; /* Display text when gender is unknown. */
 int summary_field;                 /* field shown in listings              */
 int use_editor;                    /* offer the full-screen editor?        */
-char *client_colors;
+char *client_colors; /* Configured color settings sent to the Windows client. */
 int show_gender;                   /* tell the genders?                    */
 HMCVFILE registry_mb;              /* messages                             */
 DFAFILE *registry_file;            /* the entries                          */
 struct field *fields;              /* the fields the sysop defined         */
-int nfields;
+int nfields; /* Number of Registry fields configured by the operator. */
 char *in_editor;                   /* by channel: in the full-screen editor*/
 struct search **searches;          /* by channel: search of a client       */
 int use_record;                    /* text variables show vdatmp           */
 char **tips;                       /* help line of each field              */
 
-char dllversion[]="[[[DLLVERSION=1.03]]]";
+char dllversion[]="[[[DLLVERSION=1.03]]]"; /* Embedded DLL version marker. */
 unsigned long anxproductid=ACTPRODID;   /* what the activation is for      */
-char anxproduct[]=ACTPRODUCT;
+char anxproduct[]=ACTPRODUCT; /* Product name supplied to the loader. */
 
 struct agent registry_agent={      /* serves the Windows client            */
      "ANXREG",
@@ -138,10 +138,10 @@ struct module registry_module={    /* module interface block               */
 };
 
 int blocked=0;                     /* the reloader wants nobody in here    */
-char nothing[]="";
-char picture_file[PICSIZ]="ANXREG\\PICS\\00000000.JPG";
-char thumb_file[PICSIZ]="ANXREG\\PICT\\00000000.JPG";
-char sound_file[PICSIZ]="ANXREG\\WAVS\\00000000.WAV";
+char nothing[]=""; /* Shared empty string for text substitution. */
+char picture_file[PICSIZ]="ANXREG\\PICS\\00000000.JPG"; /* Path template for the entry's full-size picture. */
+char thumb_file[PICSIZ]="ANXREG\\PICT\\00000000.JPG"; /* Path template for the entry's thumbnail picture. */
+char sound_file[PICSIZ]="ANXREG\\WAVS\\00000000.WAV"; /* Path template for the entry's sound attachment. */
 
 struct fe2field editor_fields[]={  /* follow those of the registry         */
      {28,1,29,1,94,FE2LABEL},      /*   User-ID                            */
@@ -184,8 +184,9 @@ struct flddef flags_fda[]={        /* what the user may do                 */
      {CVTFLD_END,0,0,NULL}
 };
 
+/* Used by ANXACT.C. */
 void
-scramble(                          /* used by ANXACT.C                     */
+scramble(
 unsigned long *number)
 {
      *number=*number*ACTSTEP+ACTPLUS;
@@ -200,8 +201,9 @@ client_funcs(void)
 {
 }
 
+/* Sa:fields: names of the fields. */
 void
-send_names(void)                   /* sa:fields: names of the fields       */
+send_names(void)
 {
      char *cp;
      int i;
@@ -220,8 +222,9 @@ send_names(void)                   /* sa:fields: names of the fields       */
      rsp2read(NULL,-1,rsptmp,NULL);
 }
 
+/* Sa:fldinfo: all about one field. */
 void
-send_field(                        /* sa:fldinfo: all about one field      */
+send_field(
 int direction,
 char *name)
 {
@@ -272,8 +275,9 @@ char *name)
      rsp2read(NULL,fldoff(fldinfo,text)+strlen(info->text)+1,rsptmp,fldinfo_fda);
 }
 
+/* Sau:allfields: all about all fields. */
 void
-send_fields(void)                  /* sau:allfields: all about all fields  */
+send_fields(void)
 {
      struct field *fld;
      struct allinfo *info;
@@ -308,8 +312,9 @@ send_fields(void)                  /* sau:allfields: all about all fields  */
      rsp2read(NULL,fldoff(allinfo,text)+strlen(info->text)+1,rsptmp,allinfo_fda);
 }
 
+/* Sa:choices: of one field. */
 void
-send_choices(                      /* sa:choices: of one field             */
+send_choices(
 int direction,
 char *name)
 {
@@ -344,8 +349,9 @@ char *name)
      rsp2read(NULL,-1,rsptmp,NULL);
 }
 
+/* Sau:flags: what the user may do. */
 void
-send_flags(void)                   /* sau:flags: what the user may do      */
+send_flags(void)
 {
      int *flags;
 
@@ -369,13 +375,14 @@ send_flags(void)                   /* sau:flags: what the user may do      */
      rsp2read(NULL,sizeof(int),rsptmp,flags_fda);
 }
 
+/* Sau:entry: a complete entry. */
 void
-send_entry(                        /* sau:entry: a complete entry          */
+send_entry(
 int direction,
 char *userid)
 {
      char *cp;
-     char *text;
+     char *text; /* Text for the current field of the outgoing entry. */
      int i;
 
      cp=rsptmp;
@@ -413,8 +420,9 @@ char *userid)
      rsp2read(namtmp,-1,rsptmp,NULL);
 }
 
+/* Sau:dir: one line of the directory. */
 void
-send_summary(                      /* sau:dir: one line of the directory   */
+send_summary(
 int direction,
 char *userid)
 {
@@ -483,8 +491,9 @@ char *userid)
      rsp2read(namtmp,-1,rsptmp,NULL);
 }
 
+/* The next one that matches, in cycles. */
 void
-find_entry(void)                   /* the next one that matches, in cycles */
+find_entry(void)
 {
      char *cp;
      char *text;
@@ -557,8 +566,9 @@ find_entry(void)                   /* the next one that matches, in cycles */
      rsp2read(namtmp,-1,rsptmp,NULL);
 }
 
+/* Sau:search: the next one that matches. */
 void
-send_match(                        /* sau:search: the next one that matches*/
+send_match(
 int direction,
 char *userid)
 {
@@ -572,8 +582,9 @@ char *userid)
      find_entry();
 }
 
+/* Sauf:pic. */
 void
-send_picture(                      /* sauf:pic                             */
+send_picture(
 int direction,
 char *userid)
 {
@@ -594,8 +605,9 @@ char *userid)
      rsp2read(NULL,-1,rsptmp,NULL);
 }
 
+/* Sauf:thumb. */
 void
-send_thumb(                        /* sauf:thumb                           */
+send_thumb(
 int direction,
 char *userid)
 {
@@ -616,8 +628,9 @@ char *userid)
      rsp2read(NULL,-1,rsptmp,NULL);
 }
 
+/* Sauf:wav. */
 void
-send_sound(                        /* sauf:wav                             */
+send_sound(
 int direction,
 char *userid)
 {
@@ -638,8 +651,9 @@ char *userid)
      rsp2read(NULL,-1,rsptmp,NULL);
 }
 
+/* Saf:logo. */
 void
-send_logo(void)                    /* saf:logo                             */
+send_logo(void)
 {
      struct ffblk fb;
 
@@ -651,8 +665,9 @@ send_logo(void)                    /* saf:logo                             */
      rsp2read(NULL,-1,rsptmp,NULL);
 }
 
+/* Saf:background. */
 void
-send_backgnd(void)                 /* saf:background                       */
+send_backgnd(void)
 {
      struct ffblk fb;
 
@@ -664,15 +679,17 @@ send_backgnd(void)                 /* saf:background                       */
      rsp2read(NULL,-1,rsptmp,NULL);
 }
 
+/* Sa:colors. */
 void
-send_colors(void)                  /* sa:colors                            */
+send_colors(void)
 {
      strcpy(rsptmp,client_colors);
      rsp2read(NULL,-1,rsptmp,NULL);
 }
 
+/* Read vector of the agent. */
 void
-agent_read(                        /* read vector of the agent             */
+agent_read(
 int direction,
 struct saunam *dpknam)
 {
@@ -764,8 +781,9 @@ char *value)
      rsp2write(TRUE,0,"",NULL);
 }
 
+/* Sau:delete. */
 void
-write_delete(                      /* sau:delete                           */
+write_delete(
 char *userid,
 char *value)
 {
@@ -777,11 +795,12 @@ char *value)
      rsp2write(TRUE,0,"",NULL);
 }
 
+/* Sau:searchparams: what to look for. */
 void
-write_search(                      /* sau:searchparams: what to look for   */
+write_search(
 char *value)
 {
-     struct search *wanted;
+     struct search *wanted; /* Parsed search criteria for the current client. */
      int i;
      int length;
 
@@ -808,8 +827,9 @@ char *value)
      rsp2write(TRUE,0,"",NULL);
 }
 
+/* A file comes in, as a temporary one. */
 void
-write_file(                        /* a file comes in, as a temporary one  */
+write_file(
 char *userid,
 char *name,
 int kind)
@@ -839,32 +859,36 @@ int kind)
      ok2write(temp);
 }
 
+/* Sauf:pic. */
 void
-write_picture(                     /* sauf:pic                             */
+write_picture(
 char *userid,
 char *value)
 {
      write_file(userid,picture_file,REQPIC);
 }
 
+/* Sauf:thumb. */
 void
-write_thumb(                       /* sauf:thumb                           */
+write_thumb(
 char *userid,
 char *value)
 {
      write_file(userid,thumb_file,REQTHM);
 }
 
+/* Sauf:wav. */
 void
-write_sound(                       /* sauf:wav                             */
+write_sound(
 char *userid,
 char *value)
 {
      write_file(userid,sound_file,REQWAV);
 }
 
+/* Sau:approve: staff passes the files. */
 void
-write_approve(                     /* sau:approve: staff passes the files  */
+write_approve(
 char *userid,
 char *value)
 {
@@ -915,8 +939,9 @@ char *value)
      put_entry(regrec);           /* Original: the client gets no answer  */
 }
 
+/* Write vector of the agent. */
 void
-agent_write(                       /* write vector of the agent            */
+agent_write(
 struct saunam *dpknam,
 USHORT length,
 void *value)
@@ -957,8 +982,9 @@ void *value)
      }
 }
 
+/* A file has come in: use it. */
 void
-keep_file(                         /* a file has come in: use it           */
+keep_file(
 char *name,
 int has,
 int approved)
@@ -987,8 +1013,9 @@ int approved)
      rsp2write(TRUE,0,"",NULL);
 }
 
+/* Transfer-done vector of the agent. */
 void
-file_received(void)                /* transfer-done vector of the agent    */
+file_received(void)
 {
      switch (request->kind) {
      case REQPIC:
@@ -1003,8 +1030,9 @@ file_received(void)                /* transfer-done vector of the agent    */
      }
 }
 
+/* Remove the temporary file. */
 void
-drop_file(                         /* remove the temporary file            */
+drop_file(
 char *name)
 {
      char temp[TMPSIZ];
@@ -1014,8 +1042,9 @@ char *name)
      unlink(temp);
 }
 
+/* Abort vector of the agent. */
 void
-file_aborted(void)                 /* abort vector of the agent            */
+file_aborted(void)
 {
      switch (request->kind) {
      case REQPIC:
@@ -1035,40 +1064,72 @@ file_aborted(void)                 /* abort vector of the agent            */
  ***************************************************************************/
 
 char *field1_text(void) { return(field_text(0)); }
+/* Return the registry text variable for field 2. */
 char *field2_text(void) { return(field_text(1)); }
+/* Return the registry text variable for field 3. */
 char *field3_text(void) { return(field_text(2)); }
+/* Return the registry text variable for field 4. */
 char *field4_text(void) { return(field_text(3)); }
+/* Return the registry text variable for field 5. */
 char *field5_text(void) { return(field_text(4)); }
+/* Return the registry text variable for field 6. */
 char *field6_text(void) { return(field_text(5)); }
+/* Return the registry text variable for field 7. */
 char *field7_text(void) { return(field_text(6)); }
+/* Return the registry text variable for field 8. */
 char *field8_text(void) { return(field_text(7)); }
+/* Return the registry text variable for field 9. */
 char *field9_text(void) { return(field_text(8)); }
+/* Return the registry text variable for field 10. */
 char *field10_text(void) { return(field_text(9)); }
+/* Return the registry text variable for field 11. */
 char *field11_text(void) { return(field_text(10)); }
+/* Return the registry text variable for field 12. */
 char *field12_text(void) { return(field_text(11)); }
+/* Return the registry text variable for field 13. */
 char *field13_text(void) { return(field_text(12)); }
+/* Return the registry text variable for field 14. */
 char *field14_text(void) { return(field_text(13)); }
+/* Return the registry text variable for field 15. */
 char *field15_text(void) { return(field_text(14)); }
+/* Return the registry text variable for field 16. */
 char *field16_text(void) { return(field_text(15)); }
+/* Return the registry text variable for field 17. */
 char *field17_text(void) { return(field_text(16)); }
+/* Return the registry text variable for field 18. */
 char *field18_text(void) { return(field_text(17)); }
+/* Return the registry text variable for field 19. */
 char *field19_text(void) { return(field_text(18)); }
+/* Return the registry text variable for field 20. */
 char *field20_text(void) { return(field_text(19)); }
+/* Return the registry text variable for field 21. */
 char *field21_text(void) { return(field_text(20)); }
+/* Return the registry text variable for field 22. */
 char *field22_text(void) { return(field_text(21)); }
+/* Return the registry text variable for field 23. */
 char *field23_text(void) { return(field_text(22)); }
+/* Return the registry text variable for field 24. */
 char *field24_text(void) { return(field_text(23)); }
+/* Return the registry text variable for field 25. */
 char *field25_text(void) { return(field_text(24)); }
+/* Return the registry text variable for field 26. */
 char *field26_text(void) { return(field_text(25)); }
+/* Return the registry text variable for field 27. */
 char *field27_text(void) { return(field_text(26)); }
+/* Return the registry text variable for field 28. */
 char *field28_text(void) { return(field_text(27)); }
+/* Return the registry text variable for field 29. */
 char *field29_text(void) { return(field_text(28)); }
+/* Return the registry text variable for field 30. */
 char *field30_text(void) { return(field_text(29)); }
+/* Return the registry text variable for field 31. */
 char *field31_text(void) { return(field_text(30)); }
+/* Return the registry text variable for field 32. */
 char *field32_text(void) { return(field_text(31)); }
 
+/* Tell another module our version. */
 int EXPORT
-anxversion__me(                    /* tell another module our version      */
+anxversion__me(
 struct version *answer)
 {
      if (answer == NULL) {
@@ -1089,8 +1150,9 @@ struct version *answer)
      return(1);
 }
 
+/* Another module wants something. */
 int EXPORT
-anxrequest__me(                    /* another module wants something       */
+anxrequest__me(
 int what,
 void *answer)
 {
@@ -1139,6 +1201,7 @@ void *answer)
      }
 }
 
+/* Release the options allocated from the module's message catalog. */
 void
 free_options(void)
 {
@@ -1151,8 +1214,9 @@ free_options(void)
      free(client_colors);
 }
 
+/* Read the options, at any time. */
 void EXPORT
-reload__anxreg(void)               /* read the options, at any time        */
+reload__anxreg(void)
 {
      static int loaded=0;
      char colors[128]="";
@@ -1223,8 +1287,9 @@ reload__anxreg(void)               /* read the options, at any time        */
      rstmbk();
 }
 
+/* Start, also when loaded again. */
 int EXPORT
-anxreload__me(                     /* start, also when loaded again        */
+anxreload__me(
 int again)
 {
      int i;
@@ -1284,15 +1349,17 @@ int again)
      return(1);
 }
 
+/* Start, when the system starts. */
 void EXPORT
-init__anxreg(void)                 /* start, when the system starts        */
+init__anxreg(void)
 {
      usrnum=-1;
      anxreload__me(0);
 }
 
+/* Finish. */
 int EXPORT
-anxunload__me(                     /* finish                               */
+anxunload__me(
 int forgood)
 {
      int i;
@@ -1353,14 +1420,16 @@ int forgood)
      return(1);
 }
 
+/* The system shuts down. */
 void
-registry_finish(void)              /* the system shuts down                */
+registry_finish(void)
 {
      anxunload__me(0);
 }
 
+/* A user logs on. */
 GBOOL
-registry_logon(void)               /* a user logs on                       */
+registry_logon(void)
 {
      setmbk(registry_mb);
      if ((activated || (usrptr->flags&MASTER)) && haskey(use_key)) {
@@ -1377,8 +1446,9 @@ registry_logon(void)               /* a user logs on                       */
      return(0);
 }
 
+/* A user leaves. */
 void
-registry_hangup(void)              /* a user leaves                        */
+registry_hangup(void)
 {
      in_editor[usrnum]=0;
      if (searches[usrnum] != NULL) {
@@ -1387,15 +1457,17 @@ registry_hangup(void)              /* a user leaves                        */
      }
 }
 
+/* An account is deleted. */
 void
-registry_delete(                   /* an account is deleted                */
+registry_delete(
 char *userid)
 {
      delete_entry(userid);
 }
 
+/* The next part of something long. */
 void
-registry_status(void)              /* the next part of something long      */
+registry_status(void)
 {
      int more;
 
@@ -1440,14 +1512,16 @@ text_vars(void)
 {
 }
 
+/* The global command. */
 char *
-command_text(void)                 /* the global command                   */
+command_text(void)
 {
      return(command);
 }
 
+/* Gender of the other user. */
 char *
-gender_text(void)                  /* gender of the other user             */
+gender_text(void)
 {
      static char none[]="";
      int sex;
@@ -1476,8 +1550,9 @@ gender_text(void)                  /* gender of the other user             */
      }
 }
 
+/* A field of the other user. */
 char *
-field_text(                        /* a field of the other user            */
+field_text(
 int field)
 {
      static char text[4][80]={""};
@@ -1510,16 +1585,17 @@ dbase_funcs(void)
 {
 }
 
+/* The options of one field. */
 void
-read_field(                        /* the options of one field             */
+read_field(
 struct field *fld,
 int number)
 {
-     int msg;
-     int nchoices;
+     int msg; /* Offset of this field's option group in the catalog. */
+     int nchoices; /* Number of configured choices found so far. */
      char *cp;
      int i;
-     char *choice[MAXCHC];
+     char *choice[MAXCHC]; /* Temporary choices copied into the field definition. */
 
      msg=number*MSGPERF;
      nchoices=0;
@@ -1668,8 +1744,9 @@ int number)
      }
 }
 
+/* Bring an old entry up to date. */
 void
-date_pictures(void)                /* bring an old entry up to date        */
+date_pictures(void)
 {
      int i;
      int shift;
@@ -1701,16 +1778,18 @@ date_pictures(void)                /* bring an old entry up to date        */
      }
 }
 
+/* Names of the files of an entry. */
 void
-name_pictures(void)                /* names of the files of an entry       */
+name_pictures(void)
 {
      sprintf(picture_file,"ANXREG\\PICS\\%08ld.JPG",regrec->picture);
      sprintf(thumb_file,"ANXREG\\PICT\\%08ld.JPG",regrec->picture);
      sprintf(sound_file,"ANXREG\\WAVS\\%08ld.JPG",regrec->picture);
 }
 
+/* Read an entry into vdatmp. */
 int
-get_entry(                         /* read an entry into vdatmp            */
+get_entry(
 char *userid,
 int direction)
 {
@@ -1734,8 +1813,9 @@ int direction)
      return(found);
 }
 
+/* The same from the start of a User-ID. */
 int
-look_up(                           /* the same from the start of a User-ID */
+look_up(
 char *userid)
 {
      int found;
@@ -1766,8 +1846,9 @@ char *userid)
      return(found);
 }
 
+/* Write an entry. */
 void
-put_entry(                         /* write an entry                       */
+put_entry(
 struct record *entry)
 {
      entry->date=today();
@@ -1781,8 +1862,9 @@ struct record *entry)
      dfaRstBlk();
 }
 
+/* Delete an entry and its files. */
 int
-delete_entry(                      /* delete an entry and its files        */
+delete_entry(
 char *userid)
 {
      if (!get_entry(userid,0)) {
@@ -1813,8 +1895,9 @@ lookup_funcs(void)
 {
 }
 
+/* The directory, from this User-ID on. */
 void
-start_listing(                     /* the directory, from this User-ID on  */
+start_listing(
 char *userid)
 {
      if (usrptr->flags&INJOIP) {
@@ -1836,8 +1919,9 @@ char *userid)
      }
 }
 
+/* One line of the directory. */
 int
-list_entry(void)                   /* one line of the directory            */
+list_entry(void)
 {
      if (!get_entry(vda->userid,1)) {
           prfmsg(DIRTAIL);
@@ -1853,8 +1937,9 @@ list_entry(void)                   /* one line of the directory            */
      return(1);
 }
 
+/* What to look for, step by step. */
 int
-ask_search(void)                   /* what to look for, step by step       */
+ask_search(void)
 {
      int question[4]={SRCHSEX,SRCHDAYS,SRCHWORD,SRCHFULL};
      char *cp;
@@ -1920,8 +2005,9 @@ ask_search(void)                   /* what to look for, step by step       */
      return(ask_search());
 }
 
+/* Is this entry wanted? */
 int
-is_match(                          /* is this entry wanted?                */
+is_match(
 struct record *entry,
 struct search *wanted)
 {
@@ -1958,8 +2044,9 @@ struct search *wanted)
      return(1);
 }
 
+/* Look at the next entry. */
 int
-search_entry(void)                 /* look at the next entry               */
+search_entry(void)
 {
      if (vda->find.full && btuoba(usrnum) < CHUNKF) {
           return(1);
@@ -1986,8 +2073,9 @@ search_entry(void)                 /* look at the next entry               */
      return(1);
 }
 
+/* Show a complete entry. */
 int
-show_entry(                        /* show a complete entry                */
+show_entry(
 char *userid)
 {
      struct texts text;
@@ -2007,8 +2095,9 @@ char *userid)
      return(0);
 }
 
+/* Whose entry to show. */
 int
-ask_look(                          /* whose entry to show                  */
+ask_look(
 char *userid)
 {
      usrptr->substt=LOOKUSR;
@@ -2023,8 +2112,9 @@ char *userid)
      return(1);
 }
 
+/* Whose entry to delete. */
 int
-ask_delete(                        /* whose entry to delete                */
+ask_delete(
 char *userid)
 {
      usrptr->substt=DELUSR;
@@ -2058,6 +2148,7 @@ global_funcs(void)
 {
 }
 
+/* Check read access, then show an entry or help for the global command. */
 int
 show_command(void)
 {
@@ -2078,6 +2169,7 @@ show_command(void)
      return(1);
 }
 
+/* Handle the Registry global command after checking access. */
 int
 registry_command(void)
 {
@@ -2102,6 +2194,7 @@ input_funcs(void)
 {
 }
 
+/* Display the Registry Gold menu, including allowed edit actions. */
 int
 show_menu(void)
 {
@@ -2131,6 +2224,7 @@ show_menu(void)
      return(1);
 }
 
+/* Dispatch a Registry Gold terminal menu choice. */
 int
 menu_choice(
 int choice)
@@ -2215,8 +2309,9 @@ int choice)
      return(1);
 }
 
+/* A line from a user in the registry. */
 GBOOL
-registry_input(void)               /* a line from a user in the registry   */
+registry_input(void)
 {
      setmbk(registry_mb);
      if (!haskey(use_key)) {
@@ -2310,8 +2405,9 @@ edit_funcs(void)
 {
 }
 
+/* Ask for the field to edit. */
 int
-show_fields(                       /* ask for the field to edit            */
+show_fields(
 int full)
 {
      usrptr->substt=PICKFLD;
@@ -2326,8 +2422,9 @@ int full)
      return(1);
 }
 
+/* Ask for the text of a field. */
 int
-show_question(void)                /* ask for the text of a field          */
+show_question(void)
 {
      btumil(usrnum,fields[vda->field].size-1);
      prfmsg(QUEST1+vda->field*MSGPERF);
@@ -2336,8 +2433,9 @@ show_question(void)                /* ask for the text of a field          */
      return(1);
 }
 
+/* Edit or create an entry. */
 int
-edit_entry(                        /* edit or create an entry              */
+edit_entry(
 char *userid)
 {
      int isnew;
@@ -2376,8 +2474,9 @@ char *userid)
      return(1);
 }
 
+/* Whose entry to edit. */
 int
-ask_edit(                          /* whose entry to edit                  */
+ask_edit(
 char *userid)
 {
      usrptr->substt=EDITUSR;
@@ -2398,8 +2497,9 @@ char *userid)
      return(1);
 }
 
+/* Which field to edit. */
 int
-pick_field(void)                   /* which field to edit                  */
+pick_field(void)
 {
      int number;
 
@@ -2427,8 +2527,9 @@ pick_field(void)                   /* which field to edit                  */
      return(1);
 }
 
+/* New text of one field. */
 int
-change_field(void)                 /* new text of one field                */
+change_field(void)
 {
      struct field *fld;
      char *cp;
@@ -2467,8 +2568,9 @@ change_field(void)                 /* new text of one field                */
      return(show_fields(0));
 }
 
+/* Text of the next field. */
 int
-create_field(void)                 /* text of the next field               */
+create_field(void)
 {
      struct field *fld;
      char *cp;
@@ -2522,8 +2624,9 @@ fse_funcs(void)
 {
 }
 
+/* Start the full-screen editor. */
 int
-full_screen(                       /* start the full-screen editor         */
+full_screen(
 int isnew)
 {
      struct fe2field *screen;
@@ -2588,8 +2691,9 @@ int isnew)
      return(0);
 }
 
+/* The user leaves the editor. */
 void
-end_full_screen(                   /* the user leaves the editor           */
+end_full_screen(
 int save)
 {
      int i;
@@ -2611,8 +2715,9 @@ int save)
      rstmbk();
 }
 
+/* Called by FEdit II. */
 int
-editor_event(                      /* called by FEdit II                   */
+editor_event(
 int event,
 int field)
 {
@@ -2651,8 +2756,9 @@ export_funcs(void)
 {
 }
 
+/* A line while one is in progress. */
 int
-ask_abort(                         /* a line while one is in progress      */
+ask_abort(
 char *text)
 {
      if (!(usrptr->flags&INJOIP)) {
@@ -2669,8 +2775,9 @@ char *text)
      return(1);
 }
 
+/* Start an export. */
 int
-ask_export(                        /* start an export                      */
+ask_export(
 char *name)
 {
      rmvwht(name);
@@ -2689,8 +2796,9 @@ char *name)
      return(1);
 }
 
+/* Write the next entry. */
 int
-export_entry(void)                 /* write the next entry                 */
+export_entry(void)
 {
      FILE *fp;
      int i;
@@ -2720,8 +2828,9 @@ export_entry(void)                 /* write the next entry                 */
      return(1);
 }
 
+/* Start an import. */
 int
-ask_import(                        /* start an import                      */
+ask_import(
 char *name)
 {
      rmvwht(name);
@@ -2740,8 +2849,9 @@ char *name)
      return(1);
 }
 
+/* Read the next line. */
 int
-import_entry(void)                 /* read the next line                   */
+import_entry(void)
 {
      FILE *fp;
      char *cp;
@@ -2805,6 +2915,7 @@ import_entry(void)                 /* read the next line                   */
      return(1);
 }
 
+/* Mark the end of the module routines. */
 void EXPORT
 end_funcs(void)
 {

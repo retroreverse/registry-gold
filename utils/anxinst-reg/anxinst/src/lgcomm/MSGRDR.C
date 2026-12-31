@@ -1,3 +1,6 @@
+/* MSGRDR.C: Compiled message reader, option lookup, and text-variable
+ * expansion. */
+
 #include <gcomm.h>
 #include <ctype.h>
 
@@ -25,6 +28,7 @@ int tdremv=1;
 
 char lobuf[LOBMAX+1];
 
+/* Initialize the compiled-message reader. */
 void
 inimsgrdr(
 unsigned siz)
@@ -45,6 +49,7 @@ unsigned siz)
      }
 }
 
+/* Read a message into the reader's active buffer. */
 int
 rdmsg(void)
 {
@@ -101,6 +106,7 @@ rdmsg(void)
      return(1);
 }
 
+/* Scan the per-language alternatives of a message option. */
 int
 scanalt(void)
 {
@@ -135,6 +141,7 @@ scanalt(void)
      }
 }
 
+/* Find the option definition for the given literal keyword. */
 void
 litopts(void)
 {
@@ -149,6 +156,7 @@ litopts(void)
      lobuf[ln]='\0';
 }
 
+/* Return the type of the selected option. */
 char
 lotype(void)
 {
@@ -162,6 +170,7 @@ lotype(void)
      return(*cp);
 }
 
+/* Load the table used to expand message text variables. */
 void
 loadtv(
 FILE *msgfp,
@@ -176,6 +185,7 @@ struct altlng *alptr)
      }
 }
 
+/* Return the current option value from the compiled message file. */
 int
 getval(
 FILE *msgfp)
@@ -183,6 +193,7 @@ FILE *msgfp)
      return(getvalbuf(msgfp,txtbuf));
 }
 
+/* Copy the current option value to the supplied buffer. */
 int
 getvalbuf(
 FILE *msgfp,
@@ -220,6 +231,7 @@ char *buf)
      return(c != EOF);
 }
 
+/* Store a new value for the selected option. */
 void
 putval(
 FILE *msgfp)
@@ -246,6 +258,7 @@ FILE *msgfp)
      }
 }
 
+/* Read the next nonblank input character and track indentation. */
 int
 nxtink(void)
 {
@@ -263,6 +276,7 @@ nxtink(void)
      return(c);
 }
 
+/* Close the active message reader and free its buffers. */
 void
 clsmsgrdr(void)
 {

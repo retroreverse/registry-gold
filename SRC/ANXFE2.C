@@ -24,13 +24,15 @@ int (*sessiondrawerror)(void)=NULL;
 int (*sessionpadstring)(void)=NULL;
 int fe2linked=0;                   /* is FEdit II there?                   */
 
+/* Mark the start of the FEdit II link routines. */
 void EXPORT
 fe2_funcs_begin(void)
 {
 }
 
+/* Load the FEdit II entry points and check compatibility. */
 int
-find_editor(void)                  /* 0=ok, 1 to 4=reason of the failure   */
+find_editor(void)
 {
      int (*checkeditorversion)(int version);
      HMODULE editor;
@@ -59,6 +61,7 @@ find_editor(void)                  /* 0=ok, 1 to 4=reason of the failure   */
      return(0);
 }
 
+/* Clear cached editor entry points when FEdit II unloads. */
 void
 forget_editor(void)
 {
@@ -68,14 +71,16 @@ forget_editor(void)
      sessiondrawerror=sessionactivatefield=sessiondrawerror=sessionpadstring=no_editor;
 }
 
+/* Return the unavailable result while the editor is unlinked. */
 int
 no_editor()
 {
      return(1);
 }
 
+/* The reloader (un)loaded FEdit II. */
 void EXPORT
-anxdepend__anxfed2(                /* the reloader (un)loaded FEdit II     */
+anxdepend__anxfed2(
 int loaded)
 {
      if (!loaded || find_editor()) {
@@ -83,8 +88,9 @@ int loaded)
      }
 }
 
+/* Look for FEdit II. */
 int
-fe2link(void)                      /* look for FEdit II                    */
+fe2link(void)
 {
      int rc;
 
@@ -95,6 +101,7 @@ fe2link(void)                      /* look for FEdit II                    */
      return(rc);
 }
 
+/* Mark the end of the FEdit II link routines. */
 void EXPORT
 fe2_funcs_end(void)
 {

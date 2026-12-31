@@ -11,8 +11,9 @@
 #include "majorbbs.h"
 #include "anxloalk.h"
 
+/* Register a global command. */
 int
-anxglobalfix(                      /* register a global command            */
+anxglobalfix(
 globcmd rouptr,
 int place)
 {

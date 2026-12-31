@@ -1,3 +1,6 @@
+/* CATASTRO.C: DOS fatal-error reporting, callback dispatch, and
+ * shutdown. */
+
 #include <gcomm.h>
 #include <dos.h>
 
@@ -18,6 +21,7 @@ void (*catrpt)(char *)=dftrpt;
 
 void *catbpsav;
 
+/* Report a fatal error and exit through the installed handler. */
 void
 catastro(
 char *string,
@@ -32,6 +36,7 @@ long arg4)
      cataexit();
 }
 
+/* Report a fatal memory allocation failure. */
 void
 memcata(void)
 {
@@ -50,6 +55,7 @@ memcata(void)
      longjmp(disaster,49);
 }
 
+/* Terminate the program after reporting a fatal error. */
 void
 cataexit(void)
 {
@@ -60,6 +66,7 @@ cataexit(void)
      longjmp(disaster,70);
 }
 
+/* Handle an error reported while the fatal-error handler is running. */
 static void
 dblcat(void)
 {
@@ -75,6 +82,7 @@ dblcat(void)
      }
 }
 
+/* Check whether fatal-error handling is already in progress. */
 static void
 catachk(void)
 {
@@ -88,6 +96,7 @@ catachk(void)
      }
 }
 
+/* Format the text used by the fatal-error handler. */
 static void
 catamsg(
 int blink,
@@ -146,6 +155,7 @@ long arg4)
      }
 }
 
+/* Display the default fatal-error report. */
 static void
 dftrpt(
 char *filnam)
@@ -153,6 +163,7 @@ char *filnam)
      (void)filnam;
 }
 
+/* Open the display window used for fatal-error text. */
 static void
 pupwin(
 int blink)

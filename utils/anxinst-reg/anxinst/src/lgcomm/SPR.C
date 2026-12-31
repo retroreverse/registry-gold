@@ -1,5 +1,8 @@
+/* SPR.C: Shared formatting buffer for DOS installer messages. */
+
 #include <gcomm.h>
 
+/* Format text into the shared print buffer and return it. */
 char *
 spr(
 char *ctlstg,

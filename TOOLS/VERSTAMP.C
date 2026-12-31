@@ -25,6 +25,7 @@ struct stamp {                     /* what is appended                     */
      unsigned char major;          /*   digits before it                   */
 };
 
+/* Find the embedded version stamp and update the linked binary. */
 int
 main(int argc,char *argv[])
 {

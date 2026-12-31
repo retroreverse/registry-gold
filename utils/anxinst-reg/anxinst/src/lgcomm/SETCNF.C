@@ -1,3 +1,6 @@
+/* SETCNF.C: Apply installed configuration values to the compiled
+ * message catalog. */
+
 #include <gcomm.h>
 #include <dir.h>
 
@@ -12,6 +15,7 @@ static int applied;
 
 static int ck4mat(void);
 
+/* Apply site configuration to the module's message options. */
 void
 setcnf(
 char *optnam,
@@ -34,6 +38,7 @@ char *optval)
      }
 }
 
+/* Apply the saved option values to the compiled message file. */
 void
 applyem(
 char *filnam)
@@ -100,6 +105,7 @@ char *filnam)
      applied=1;
 }
 
+/* Check the format markers in a proposed message override. */
 static int
 ck4mat(void)
 {

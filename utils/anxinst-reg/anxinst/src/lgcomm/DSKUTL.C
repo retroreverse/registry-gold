@@ -1,3 +1,6 @@
+/* DSKUTL.C: DOS path, directory, free-space, and file timestamp
+ * helpers. */
+
 #include <gcomm.h>
 #include <ctype.h>
 #include <dos.h>
@@ -9,6 +12,7 @@ long numfils,
      numbytp,
      numdirs;
 
+/* Build the DOS file specification used for enumeration. */
 static int
 fllspc(
 struct fllblk *flp)
@@ -26,6 +30,7 @@ struct fllblk *flp)
      return(fnd1st(&flp->fb,buff,0));
 }
 
+/* Begin enumeration of files matching the supplied specification. */
 int
 fll1st(
 struct fllblk *flp,
@@ -48,6 +53,7 @@ char *list)
      }
 }
 
+/* Return the next file in the current enumeration. */
 int
 fllnxt(
 struct fllblk *flp)
@@ -69,6 +75,7 @@ struct fllblk *flp)
      }
 }
 
+/* Report the free space available on the selected drive. */
 long
 dskfre(
 int drive)
@@ -85,6 +92,7 @@ int drive)
      return(avail);
 }
 
+/* Round a file size to the disk allocation unit. */
 long
 clfit(
 long size,
@@ -93,6 +101,7 @@ unsigned clsiz)
      return((clsiz == 0 || size == 0) ? 0L : (((size-1)/clsiz)+1)*clsiz);
 }
 
+/* Return the allocation unit size for the specified drive. */
 unsigned
 clsize(
 int drive)
@@ -105,6 +114,7 @@ int drive)
      return(regs.h.al*regs.x.cx);
 }
 
+/* Convert a DOS drive specification to its drive number. */
 int
 drvnum(
 char *fpath)
@@ -117,6 +127,7 @@ char *fpath)
      return(0);
 }
 
+/* Count the files and directories in the selected path. */
 void
 cntdir(
 char *path)
@@ -137,6 +148,7 @@ char *path)
      }
 }
 
+/* Add the component directories needed for a DOS path. */
 static void
 adddirs(
 unsigned clsiz,
@@ -168,6 +180,7 @@ char *path)
      }
 }
 
+/* Count the directories along the given DOS path. */
 void
 cntdirs(
 char *path)
@@ -179,6 +192,7 @@ char *path)
      adddirs(clsize(drvnum(path)),path);
 }
 
+/* Set the time and date stamps for an open file. */
 int
 settnd(
 char *fname,
@@ -197,6 +211,7 @@ long gmt70)
                    datofc(day)));
 }
 
+/* Set a named file's timestamp from packed DOS time and date. */
 int
 setdtd(
 char *fname,
@@ -218,6 +233,7 @@ int ddat)
      return(utime(fname,&utb) == 0 ? 1 : 0);
 }
 
+/* Convert the open file's packed DOS timestamp to epoch seconds. */
 long
 gettnd(
 int fhdl)
@@ -234,6 +250,7 @@ int fhdl)
      return(mtime);
 }
 
+/* Read the packed DOS time and date for an open file handle. */
 long
 getdtd(
 int fhdl)

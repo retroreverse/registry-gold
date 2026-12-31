@@ -1,3 +1,5 @@
+/* CLOSE.C: DOS file-handle cleanup and run-time descriptor bookkeeping. */
+
 #include <io.h>
 
 extern unsigned _nfile;
@@ -5,6 +7,7 @@ extern unsigned _openfd[];
 extern int fopavl;
 extern int near pascal __IOerror(int dosErr);
 
+/* Close a DOS handle and release its run-time descriptor. */
 int close(int handle)
 {
      if ((unsigned)handle >= _nfile) {

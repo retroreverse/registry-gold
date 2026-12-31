@@ -1,3 +1,6 @@
+/* OPEN.C: DOS file creation, truncation, and run-time open-mode
+ * bookkeeping. */
+
 #pragma inline
 #define open _io_open_decl
 #include <io.h>
@@ -15,6 +18,7 @@ extern int near pascal __IOerror(int dosErr);
 
 int fopavl = 254;
 
+/* Create a DOS file with the supplied attributes and return its handle. */
 static int near pascal _Create(const char *pathP, int attrib)
 {
      asm push ds
@@ -29,6 +33,7 @@ crerr:
      return __IOerror(_AX);
 }
 
+/* Set the file length to the DOS handle's current position. */
 static void near pascal _Truncate(int handle)
 {
      _BX = handle;
@@ -38,6 +43,7 @@ static void near pascal _Truncate(int handle)
      asm int 21h
 }
 
+/* Open or create a DOS file and record the handle's access mode. */
 int open(const char *pathP, int access, int handle)
 {
      int attrib;

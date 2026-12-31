@@ -1,3 +1,5 @@
+/* LINGO.C: Language selection and enumeration for the DOS installer. */
+
 #include <gcomm.h>
 
 #ifdef WG_CFG
@@ -16,6 +18,7 @@ void (*msghdl)(char *msgnam)=NULL;
 static int algstt;
 static int alglgo;
 
+/* Initialize the language tables and current language selections. */
 void
 inilingo(void)
 {
@@ -76,6 +79,7 @@ inilingo(void)
      }
 }
 
+/* Replace or append a DOS filename extension. */
 void
 stfext(
 struct lingo *lp,
@@ -94,12 +98,14 @@ char *exts)
      stzcpy(lp->extibm,extibm == NULL ? extans : extibm,LNGEXT);
 }
 
+/* Allocate a language entry and link it into the language list. */
 void
 alclng(void)
 {
      languages=(struct lingo **)alczer(nlingo*sizeof(struct lingo *));
 }
 
+/* Look up a language by its name. */
 int
 lngfnd(
 char *lngnam)
@@ -119,6 +125,7 @@ char *lngnam)
      return(found == 1 ? ilingo : -1);
 }
 
+/* Select the language used to read user input. */
 int
 chgspk(
 int lgo,
@@ -136,6 +143,7 @@ char *spoken)
      return(lngfnd(lngbuf));
 }
 
+/* Select the language used for printed messages. */
 int
 chgprt(
 int lgo,
@@ -152,6 +160,7 @@ char *protoc)
      return(lngfnd(lngbuf));
 }
 
+/* Return the first language entry for enumeration. */
 void
 alg1st(
 int lgo)
@@ -160,6 +169,7 @@ int lgo)
      algstt=0;
 }
 
+/* Continue enumeration at the next language entry. */
 int
 algnxt(void)
 {

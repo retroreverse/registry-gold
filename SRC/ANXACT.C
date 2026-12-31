@@ -24,8 +24,9 @@ int activated=0;                   /* may everybody use the module?        */
 int demodays=0;                    /* days left of a demo                  */
 int updatedays=0;                  /* days left before an update is needed */
 
+/* Value of a digit of a code. */
 int
-digit(                             /* value of a digit of a code           */
+digit(
 char *digits,
 char letter)
 {
@@ -39,8 +40,9 @@ char letter)
      return(0);
 }
 
+/* Get the three numbers in a code. */
 int
-decode(                            /* get the three numbers in a code      */
+decode(
 char *code,
 unsigned long *first,
 unsigned long *second,
@@ -80,8 +82,9 @@ unsigned long number)
      return(1);
 }
 
+/* Check the code of the sysop. */
 void
-checkact(                          /* check the code of the sysop          */
+checkact(
 char *actcode,
 char *product)
 {
@@ -143,8 +146,9 @@ char *product)
      activated=1;
 }
 
+/* Tell the sysop on the main console. */
 void
-showact(                           /* tell the sysop on the main console   */
+showact(
 char *module,
 char *note)
 {

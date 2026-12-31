@@ -18,7 +18,7 @@ struct fe2field {                  /* one field on the screen              */
      int height;                   /*   lines                              */
      int color;                    /*   screen attribute                   */
      int type;                     /*   one of the types below             */
-     int flags;
+     int flags; /* Editing and display flags for this field. */
      void *data;                   /*   text, or number of the choice      */
      char *tip;                    /*   help line                          */
      int spare[2];
@@ -37,8 +37,8 @@ struct fe2field {                  /* one field on the screen              */
 #define FE2TIP    8                /*   show the help line                 */
 
 struct fe2session {                /* one screen                           */
-     struct fe2field *fields;
-     int nfields;
+     struct fe2field *fields; /* Array of fields supplied by the calling module. */
+     int nfields; /* Number of fields in the session. */
      int color;
      HMCVFILE *mcvfile;            /*   where the messages are             */
      int backgnd;                  /*   message with the background        */

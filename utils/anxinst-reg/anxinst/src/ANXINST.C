@@ -1,3 +1,6 @@
+/* ANXINST.C: ANNEX installer state machine, file installation, and
+ * configuration merging. */
+
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
@@ -27,29 +30,29 @@ extern int read_decomp(unsigned char *buf, unsigned int len);
 #define FLG_NOVER    0x40
 
 struct msg_idx {
-    char name[9];
-    long pos;
-    unsigned int len;
+    char name[9]; /* Option keyword in the old message file. */
+    long pos; /* Offset of the option in the old message file. */
+    unsigned int len; /* Length of the indexed option. */
 };
 
 struct reason_ent {
-    char code[5];
-    char desc[45];
+    char code[5]; /* Reason code used by the catalog merge. */
+    char desc[45]; /* Explanation of the change shown to the operator. */
 };
 
-int step = 0;
-int prev_step = 0;
-int flags = 0;
-char batfile[256] = "";
-int ver_mode = 1;
-int do_backup = 1;
-FILE *logfp = NULL;
-int num_dirs = 0;
-int file_time = -1;
-int file_date = -1;
-char target_name[40] = "Worldgroup";
+int step = 0; /* Current installer state. */
+int prev_step = 0; /* Previously displayed installer state. */
+int flags = 0; /* Command-line and configuration selections. */
+char batfile[256] = ""; /* Path of the batch file assembled during installation. */
+int ver_mode = 1; /* Version-check mode selected for the install. */
+int do_backup = 1; /* Whether to back up the files being replaced. */
+FILE *logfp = NULL; /* Installer log stream, when available. */
+int num_dirs = 0; /* Number of destination paths read from the package. */
+int file_time = -1; /* Packed time carried forward when copying a file. */
+int file_date = -1; /* Packed date carried forward when copying a file. */
+char target_name[40] = "Worldgroup"; /* Name of the BBS platform shown in installer prompts. */
 
-struct reason_ent merge_reasons[] = {
+struct reason_ent merge_reasons[] = { /* Descriptions keyed by catalog merge reason. */
     { "FUNC", "Option is used differently" },
     { "ENUM", "Option has different choices" },
     { "FMAT", "%-symbols have changed" },
@@ -59,33 +62,34 @@ struct reason_ent merge_reasons[] = {
     { "",     "Unknown reason" }
 };
 
-struct msg_idx *msg_table = NULL;
-char *merge_buf = NULL;
-char *prog_saved_scn = NULL;
+struct msg_idx *msg_table = NULL; /* Index of options in the existing message file. */
+char *merge_buf = NULL; /* Working buffer for copying existing option values. */
+char *prog_saved_scn = NULL; /* Saved screen used while updating the progress display. */
 
-char *orig_scn;
-char *scn_bg;
-char *scn_pop;
-char *scn_prog;
-char *scn_conf;
-char *scn_view;
-char ini_path[256];
-char log_path[256];
-char src_dir[128];
-char dst_dir[128];
-char bak_dir[128];
-char (*dest_dirs)[64];
-char linebuf[512];
-char tmp1[256];
-char tmp2[256];
-int num_msgs;
-int old_msg_ver;
-FILE *old_msg_fp;
-FILE *decomp_fp;
+char *orig_scn; /* Console contents saved before the installer starts. */
+char *scn_bg; /* Installer background screen. */
+char *scn_pop; /* Screen data for installer popups. */
+char *scn_prog; /* Screen data for the progress indicator. */
+char *scn_conf; /* Screen data for confirmation prompts. */
+char *scn_view; /* Screen data for the text viewer. */
+char ini_path[256]; /* Path of the package configuration file. */
+char log_path[256]; /* Path of the install log. */
+char src_dir[128]; /* Directory containing the install package. */
+char dst_dir[128]; /* Directory receiving the installed files. */
+char bak_dir[128]; /* Directory receiving backups of replaced files. */
+char (*dest_dirs)[64]; /* List of package destination subdirectories. */
+char linebuf[512]; /* Shared buffer for reading configuration and text lines. */
+char tmp1[256]; /* Shared temporary path and text buffer. */
+char tmp2[256]; /* Second shared temporary path and text buffer. */
+int num_msgs; /* Number of options indexed in the old catalog. */
+int old_msg_ver; /* Version read from the existing message catalog. */
+FILE *old_msg_fp; /* Existing message catalog opened for merging. */
+FILE *decomp_fp; /* Installer input stream read by the decompressor. */
 
 void error_msg(char *msg);
 int copy_file(char *src, char *dst, int mode);
 
+/* Index the options in the existing message file for merging. */
 int scan_old_msg(char *fname)
 {
     int in_opt = 0;
@@ -177,6 +181,7 @@ int scan_old_msg(char *fname)
     return 1;
 }
 
+/* Copy an existing option value into the merged message catalog. */
 int write_old_opt(FILE *outfp, char *optname, int new_ver)
 {
     int i;
@@ -198,6 +203,7 @@ int write_old_opt(FILE *outfp, char *optname, int new_ver)
     return 1;
 }
 
+/* Perform the option and message merge for an existing catalog. */
 int merge_msg_work(char *src, char *tmpdst, char *realdst)
 {
     FILE *infp;
@@ -382,6 +388,7 @@ int merge_msg_work(char *src, char *tmpdst, char *realdst)
     return 1;
 }
 
+/* Show an installer error and record it in the log when available. */
 void error_msg(char *msg)
 {
     char *saved;
@@ -401,10 +408,11 @@ void error_msg(char *msg)
     free(saved);
 }
 
+/* Update the install progress display and log the current step title. */
 void show_progress(char *title, int cur, int max)
 {
-    char pct[6];
-    int bars;
+    char pct[6]; /* Formatted percent displayed next to the progress bar. */
+    int bars; /* Number of positions to fill in the progress bar. */
     int i;
 
     if (logfp && title) {
@@ -439,6 +447,7 @@ void show_progress(char *title, int cur, int max)
     }
 }
 
+/* Read the installation settings from the package INI file. */
 int read_ini(char *fname, char *section, char *key, char *out, int maxlen)
 {
     FILE *fp;
@@ -486,6 +495,7 @@ int read_ini(char *fname, char *section, char *key, char *out, int maxlen)
     return 0;
 }
 
+/* Append a command to the post-install batch file. */
 int append_bat(char *cmd)
 {
     FILE *fp;
@@ -500,6 +510,7 @@ int append_bat(char *cmd)
     return 1;
 }
 
+/* Create the parent directories needed for an installer path. */
 int make_dir_tree(char *path)
 {
     struct fndblk fb;
@@ -547,6 +558,7 @@ int make_dir_tree(char *path)
     return 1;
 }
 
+/* Copy an installer file and report any I/O failure. */
 int copy_file(char *src, char *dst, int mode)
 {
     char *buf;
@@ -600,6 +612,7 @@ int copy_file(char *src, char *dst, int mode)
     return 1;
 }
 
+/* Read the DLL version marker used by the installer. */
 long get_dll_ver(char *fname, char *verstr)
 {
     static char tag[16] = "[[[DLLVERSION=";
@@ -639,11 +652,13 @@ long get_dll_ver(char *fname, char *verstr)
     return *(long *)(p + 3);
 }
 
+/* Supply the next compressed input byte to the decoder. */
 int read_decomp_byte(void)
 {
     return getc(decomp_fp);
 }
 
+/* Expand an installer source file into its destination. */
 int decompress_file(char *src, char *dst)
 {
     char *buf;
@@ -713,6 +728,7 @@ int decompress_file(char *src, char *dst)
     return 1;
 }
 
+/* Merge a module definition while retaining site-specific settings. */
 int merge_mdf_file(char *src, char *dst)
 {
     FILE *infp;
@@ -764,6 +780,7 @@ int merge_mdf_file(char *src, char *dst)
     return 1;
 }
 
+/* Run the message compiler for a merged catalog. */
 int recompile_msg(char *fname)
 {
     setcnf("LEVEL6", "");
@@ -772,6 +789,7 @@ int recompile_msg(char *fname)
     return 1;
 }
 
+/* Merge an installed message catalog with the distributed catalog. */
 int merge_msg_file(char *src, char *dst)
 {
     char tmpname[14];
@@ -798,6 +816,7 @@ int merge_msg_file(char *src, char *dst)
     return 1;
 }
 
+/* Show a text file in the installer's built-in viewer. */
 int view_file(char *fname, char *title)
 {
     char *saved;
@@ -904,6 +923,7 @@ int view_file(char *fname, char *title)
     return 1;
 }
 
+/* Queue keystrokes for an installer subprocess. */
 void stuff_kbd(char *s)
 {
     unsigned int buf_start;
@@ -923,6 +943,7 @@ void stuff_kbd(char *s)
     poke(0x40, 0x1c, tail);
 }
 
+/* Validate a path supplied to the installer. */
 int val_path(int c, char *s)
 {
     c = toupper(c);
@@ -947,6 +968,7 @@ int val_path(int c, char *s)
     return 1;
 }
 
+/* Initialize the installer source directory. */
 int init_src_dir(char *argv0)
 {
     int i;
@@ -964,6 +986,7 @@ int init_src_dir(char *argv0)
     return 1;
 }
 
+/* Get the directory containing the package files. */
 int step_src_dir(void)
 {
     struct fndblk fb;
@@ -1027,6 +1050,7 @@ int step_src_dir(void)
     return 1;
 }
 
+/* Search for an existing BBS installation. */
 int step_search_bbs(void)
 {
     static int searched = 0;
@@ -1089,6 +1113,7 @@ int step_search_bbs(void)
     return 1;
 }
 
+/* Get the destination directory for the install. */
 int step_dst_dir(void)
 {
     struct fndblk fb;
@@ -1139,6 +1164,7 @@ int step_dst_dir(void)
     return 1;
 }
 
+/* Check available disk space before copying files. */
 int step_disk_space(void)
 {
     long needed;
@@ -1162,6 +1188,7 @@ int step_disk_space(void)
     return 1;
 }
 
+/* Check the version of the installed BBS. */
 int step_version(void)
 {
     char choices[2][40] = {
@@ -1196,6 +1223,7 @@ int step_version(void)
     return 1;
 }
 
+/* Ask whether the existing installation should be backed up. */
 int step_ask_backup(void)
 {
     int rc;
@@ -1213,6 +1241,7 @@ int step_ask_backup(void)
     return 1;
 }
 
+/* Get the backup directory for an existing installation. */
 int step_bak_dir(void)
 {
     int len;
@@ -1257,6 +1286,7 @@ int step_bak_dir(void)
     return 1;
 }
 
+/* Show the proposed installation and wait for confirmation. */
 int step_confirm(void)
 {
     char choices[3][40] = {
@@ -1305,6 +1335,7 @@ int step_confirm(void)
     return 0;
 }
 
+/* Create the destination directories required by the package. */
 int step_make_dirs(void)
 {
     int i;
@@ -1329,6 +1360,7 @@ int step_make_dirs(void)
     return 1;
 }
 
+/* Back up files before the installer replaces them. */
 int step_backup(void)
 {
     char key[6];
@@ -1359,6 +1391,7 @@ int step_backup(void)
     return 1;
 }
 
+/* Copy the package files into the destination. */
 int step_copy(void)
 {
     int i;
@@ -1462,6 +1495,7 @@ int step_copy(void)
     return 1;
 }
 
+/* Merge the installed module definition with the package version. */
 int step_merge_mdf(void)
 {
     int i;
@@ -1499,6 +1533,7 @@ int step_merge_mdf(void)
     return 1;
 }
 
+/* Merge and recompile updated message catalogs. */
 int step_merge_msg(void)
 {
     int i;
@@ -1536,6 +1571,7 @@ int step_merge_msg(void)
     return 1;
 }
 
+/* Handle adding the module to the system menu. */
 int step_menuize(void)
 {
     int rc;
@@ -1558,6 +1594,7 @@ int step_menuize(void)
     return 1;
 }
 
+/* Offer to display the release notes. */
 int step_relnotes(void)
 {
     char key[6];
@@ -1589,6 +1626,7 @@ int step_relnotes(void)
     return 1;
 }
 
+/* Check the serial number entered in the installer. */
 int val_serial(int c)
 {
     c = toupper(c);
@@ -1609,6 +1647,7 @@ int val_serial(int c)
     return 0;
 }
 
+/* Prompt for the installer serial number and retain the accepted text. */
 int edit_serial(char *fname, char *optname, char *prompt)
 {
     char serial[10];
@@ -1673,6 +1712,7 @@ int edit_serial(char *fname, char *optname, char *prompt)
     return 1;
 }
 
+/* Handle the serial-number prompt. */
 int step_serial(void)
 {
     char *optname;
@@ -1707,6 +1747,7 @@ int step_serial(void)
 }
 
 #ifdef ANXINST_108
+/* Run the package's post-install step. */
 int step_post_install(void)
 {
     char key[6];
@@ -1727,6 +1768,7 @@ int step_post_install(void)
 }
 #endif
 
+/* Load the installer screens used by the interactive steps. */
 int load_screens(char *argv0)
 {
     struct stat st;
@@ -1772,6 +1814,7 @@ int load_screens(char *argv0)
     return 1;
 }
 
+/* Dispatch the installer step selected by the current state. */
 int do_step(char *argv0)
 {
     int rc;
@@ -1950,6 +1993,7 @@ char help_text[] =
     "\t-NOVER\t\tDon't check if existing DLLs are newer versions\n"
     "\t-? or -H\tPrints this help\n";
 
+/* Apply an installer command-line switch to the selected options. */
 int parse_arg(char *arg)
 {
     if (sameas(arg, "nosearch")) {
@@ -1999,6 +2043,8 @@ int parse_arg(char *arg)
     }
 }
 
+/* Parse installer options and run the interactive installation
+ * sequence. */
 int main(int argc, char *argv[])
 {
     int i;

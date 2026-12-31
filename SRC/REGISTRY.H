@@ -37,9 +37,9 @@ struct field {                     /* one field of the registry            */
      char name[FLDNSZ];            /*   what the import and export call it */
      char multi;                   /*   is it multiple choice?             */
      char locx;                    /*   where it is on the edit screen     */
-     char locy;
+     char locy; /* Field row in the editor. */
      char lblx;                    /*   where its label is                 */
-     char lbly;
+     char lbly; /* Label row in the editor. */
      char key[FKYSIZ];             /*   key needed to change it            */
      char **choices;               /*   the choices, for multiple choice   */
      int nchoices;                 /*   number of choices                  */
@@ -48,13 +48,13 @@ struct field {                     /* one field of the registry            */
 };
 
 struct record {                    /* one user in ANXREG.DAT               */
-     char userid[UIDSIZ];          /*   User-ID (the key)                  */
-     int date;                     /*   date of the last change            */
-     int offset[MAXFLD];           /*   where the text of each field is    */
-     int flags;                    /*   which files there are              */
-     long picture;                 /*   number in the names of the files   */
-     long numbered;                /*   the number as it was given out     */
-     char text[TXTSIZ];            /*   text of the fields                 */
+     char userid[UIDSIZ];          /* +0x00 Account ID and lookup key. */
+     int date;                     /* +0x1E Date of the last change. */
+     int offset[MAXFLD];           /* +0x20 Offsets of field text relative to the record start. */
+     int flags;                    /* +0x60 Attached file and approval flags. */
+     long picture;                 /* +0x62 Number used in names of attached files. */
+     long numbered;                /* +0x66 Assigned entry number. */
+     char text[TXTSIZ];            /* +0x6A Field strings. */
 };
 
 #define HDRSIZ    (sizeof(struct record)-TXTSIZ) /* offset of the text     */
@@ -78,12 +78,12 @@ struct search {                    /* what a user is looking for           */
 };
 
 struct texts {                     /* the text of each field, for prfmsg() */
-     char *field[MAXFLD];
+     char *field[MAXFLD]; /* Pointers to field strings in the active entry. */
 };
 
 struct regvda {                       /* volatile data of a user              */
      struct record rec;            /*   the record being edited            */
-     char spare[106];
+     char spare[106]; /* Unused space in the per-user area. */
      struct texts text;            /*   where the fields are in rec        */
      char userid[UIDSIZ];          /*   where a listing is                 */
      int field;                    /*   the field being edited             */
@@ -112,25 +112,25 @@ struct regreq {                   /* a client request in progress         */
 #define REQWAV    4                /* receiving a sound                    */
 
 struct fldinfo {                   /* dynapak "sa:fldinfo"                 */
-     int nchoices;
-     int locx;
-     int locy;
-     int lblx;
-     int lbly;
-     int length;
-     int canedit;
-     char text[1024];              /*   name, help and choices             */
+     int nchoices; /* +0x00 Number of allowed choices. */
+     int locx; /* +0x02 Value column. */
+     int locy; /* +0x04 Value row. */
+     int lblx; /* +0x06 Label column. */
+     int lbly; /* +0x08 Label row. */
+     int length; /* +0x0A Configured field length. */
+     int canedit; /* +0x0C Whether the client may edit the field. */
+     char text[1024];              /* +0x0E Field name, help, and choices. */
 };
 
 struct allinfo {                   /* dynapak "sau:allfields"              */
-     int nfields;
-     int locx[MAXFLD+1];
-     int locy[MAXFLD+1];
-     int lblx[MAXFLD+1];
-     int lbly[MAXFLD+1];
-     int length[MAXFLD+1];
-     int flags[MAXFLD+1];
-     char text[2048];              /*   names and help                     */
+     int nfields; /* +0x00 Number of configured fields. */
+     int locx[MAXFLD+1]; /* +0x02 Value columns by field. */
+     int locy[MAXFLD+1]; /* +0x44 Value rows by field. */
+     int lblx[MAXFLD+1]; /* +0x86 Label columns by field. */
+     int lbly[MAXFLD+1]; /* +0xC8 Label rows by field. */
+     int length[MAXFLD+1]; /* +0x10A Field lengths. */
+     int flags[MAXFLD+1]; /* +0x14C Choice and editability flags by field. */
+     char text[2048];              /* +0x18E Field names and help. */
 };
 
 #define FLDMULTI  1                /* flags in allinfo: multiple choice    */

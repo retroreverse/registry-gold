@@ -1,5 +1,9 @@
+/* STZCPY.C: Bounded copying and concatenation for zero-terminated DOS
+ * strings. */
+
 #include <string.h>
 
+/* Copy at most the destination capacity and leave a terminating zero. */
 char *
 stzcpy(
 char *dst,
@@ -18,6 +22,8 @@ unsigned len)
      return(orig);
 }
 
+/* Append text without exceeding the destination size, keeping its
+ * terminator. */
 char *
 stzcat(
 char *dst,

@@ -1,3 +1,6 @@
+/* EXPLODE.C: Archive expansion helpers and installer input/output
+ * adapters. */
+
 #include <gcomm.h>
 #include <dos.h>
 
@@ -10,6 +13,7 @@ int explodem=1;
 static void explodell(char *sptr,int fux,int fuy,int flx,int fly,int tux,
                       int tuy,int shd);
 
+/* Extract entries from a compressed installer archive. */
 void
 explode(
 char *sctptr,
@@ -21,6 +25,7 @@ int wlry)
      explodell(sctptr,wulx,wuly,wlrx,wlry,wulx,wuly,1);
 }
 
+/* Extract the selected files to a destination path. */
 void
 explodeto(
 char *sptr,
@@ -34,6 +39,7 @@ int tuy)
      explodell(sptr,fux,fuy,flx,fly,tux,tuy,1);
 }
 
+/* Expand an archive entry using the caller's destination. */
 void
 nsexploto(
 char *sptr,
@@ -47,6 +53,8 @@ int tuy)
      explodell(sptr,fux,fuy,flx,fly,tux,tuy,0);
 }
 
+/* Drive archive expansion using the lower-level input and output
+ * callbacks. */
 static void
 explodell(
 char *sptr,
